@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "last_check": "2026-11-20",
+  "last_check": "2026-12-05",
   "sources": {
     "Kiwi-Tweaks": {
       "repo": "contactkiwitweaks-stack/Kiwi-Tweaks",
@@ -54,7 +54,7 @@
         "master"
       ],
       "last_synced_commits": {
-        "master": "525176a"
+        "master": "05169b8"
       }
     },
     "Win11Tuned": {
@@ -102,17 +102,18 @@
       "repo": "imribiy/xos-playbook",
       "last_synced_release": "",
       "description": "xos-playbook (XOS 迁移后的 AME Wizard playbook；优化规则与 Executables 脚本的实际承载库)。**跟踪 dev 分支（开发者 beta）**，基线 0ed60c3。本轮吸收：① 每接口 TcpAckFrequency/TCPNoDelay（仅有线物理网卡）与 ② 网卡/PCI/USB 节能关闭（只改已存在 REG_DWORD、先快照、可逐值还原）→ 菜单 19 Modules/Network.ps1 + Modules/Backup.Network.ps1；另含 Affinity Policy\\DevicePriority 清理 → 菜单 13 Modules/Msi.ps1（删除前快照）；另跟随上游把 TdrDelay 由 10 改为 12。**2026-11-20 第二轮按用户要求把 3.2 节 B 组（安全削弱 27 条动作）全部吸纳为菜单 20**（Modules/SecurityWeakening.ps1 + Modules/Backup.TypedValues.ps1 + Modules/Backup.SecurityWeakening.ps1，13 个逐项开关、默认不执行、先快照、可整体恢复）；**第 4 节 6 个候选吸纳为菜单 21**（Modules/Preferences.ps1，逐项开关 + preferences-backup.json），第 4 节末尾「明确不建议纳入」的疑似候选未纳入。未吸收：PowerThrottlingOff/EnergyEstimationEnabled、任务栏悬停 250ms + SmoothScroll=0、Segment Heap 只读检测（上游写法错位）；dev 相对 main 新增的 WaitToKillServiceTimeout=2000、HiberbootEnabled=0（关闭快速启动）与 Reserved Storage 步骤未经用户批准，仅登记不吸收。",
+      "track_new_branches": false,
       "branches": [
         "dev"
       ],
       "last_synced_commits": {
-        "dev": "0ed60c3"
+        "dev": "d0e8e2e"
       },
-      "note": "2026-11-20 正式纳入看门：作者把优化规则从 imribiy/XOS 迁到本库，旧库 retired 仅作署名。看门跟踪 dev 分支（开发者 beta），基线 0ed60c3（dev 相对 main ca69d82 仅改 Configuration/custom.yml（新增 WaitToKillServiceTimeout=2000、HiberbootEnabled=0、Reserved Storage 步骤）、新增 Executables/ReservedStorage.ps1 与 playbook.conf；network.bat、TdrDelay、DevicePriority 均未变）。本轮落地 ①② + Affinity Policy DevicePriority 清理 + TdrDelay 12，其余候选（PowerThrottling/EnergyEstimation、任务栏悬停、Segment Heap）与 dev 新增三项均未获批准，保持不吸收。"
+      "note": "2026-11-20 正式纳入看门：作者把优化规则从 imribiy/XOS 迁到本库，旧库 retired 仅作署名。看门跟踪 dev 分支（开发者 beta），基线 0ed60c3（dev 相对 main ca69d82 仅改 Configuration/custom.yml（新增 WaitToKillServiceTimeout=2000、HiberbootEnabled=0、Reserved Storage 步骤）、新增 Executables/ReservedStorage.ps1 与 playbook.conf；network.bat、TdrDelay、DevicePriority 均未变）。本轮落地 ①② + Affinity Policy DevicePriority 清理 + TdrDelay 12，其余候选（PowerThrottling/EnergyEstimation、任务栏悬停、Segment Heap）与 dev 新增三项均未获批准，保持不吸收。\n\n2026-12-05 评估 0ed60c3→d0e8e2e（issue #16，v0.817–v0.822 共 7 提交）：新增 18 项（14 项 AI/Recall/Copilot 移除、2 项 AppCompat 遥测、CrossDeviceResumeHost 与 BCD 版本号）、删除 5 项（含 enable-defender 分支重复的 XSudo Defender 日志写入与 HKCU Recall）、变更 1 项（Hyper-V 失败输出文案）。均属功能删除/遥测/品牌或上游清理，0 项吸收；清单基线已刷新至 d0e8e2e（821 条动作）。上游新设 main 分支（a668808, V0.819 stable）为 dev 子集，设 track_new_branches=false 维持仅跟踪 dev。"
     },
     "Delta-Force-Graphics-Optimizer": {
       "repo": "Leonard8818/-Delta-Force-Graphics-Optimizer",
-      "last_synced_release": "v0.23.0.53",
+      "last_synced_release": "v0.23.0.54",
       "description": "三角洲行动画面优化助手（已评估 Release v0.23.0.53；该 tag 与 v0.23.0.52 指向同一提交 9fab79d，唯一改动是 README 里网址由 df.ltz88.cn 换为 fpsbang.com，0 项可吸收；公开源码仍停在 v0.23.0.13，二进制不与源码同步。只按公开源码吸收机制，不运行其二进制）。吸收：选择性还原的冲突检测设计（记录工具写入值→还原前比对→检测到后续修改则拒绝覆盖）→ Modules/Backup.Registry.ps1；只读体检四项的实现思路（PCIe 链路/VC++ v14/内存频率/NVIDIA App 自动优化）→ Modules/Diagnostics.ps1（模块 15）。未采纳：显卡型号伪装、隐藏电源项、自动调优状态机、遥测与 PawnIO 内核驱动",
       "branches": [
         "main"
@@ -123,16 +124,16 @@
     },
     "PresentMon": {
       "repo": "GameTechDev/PresentMon",
-      "last_synced_release": "v2.6.0",
+      "last_synced_release": "v2.6.1",
       "track_new_branches": false,
       "description": "PresentMon 控制台采集器（模块 18 的帧时间数据源；随仓库分发 v2.6.0 x64 exe，Intel 签名，SHA256 b2a706bc6ad475749e3b7e3409263aa1e6906d45bdcf993f6dbc0f660188f1af；不自动下载。看门只跟踪 main 与 release，不跟踪上游开发分支；升级时手动替换二进制并更新 tools/PresentMon/presentmon.json）",
       "branches": [
         "main"
       ],
       "last_synced_commits": {
-        "main": "f50c407"
+        "main": "9f01bdf"
       },
-      "note": "2026-11-13 评估 GameTechDev/PresentMon 362f2d9→007f1cf 共 3 项提交（issue #14）。5b706f1 新增 AMD FSR FG 帧类型、e4071c9 更新 ULT 文件、007f1cf 为 GUI 日志配置 UI（AppCef/Vue 的 LoggingConfigView、ApplyUiLoggingPolicy 等）。**不采纳**：三项全部落在 IntelPresentMon GUI 应用层与 SDK 枚举，本仓只用 console 采集器 exe 解析 CSV；上游最新 Release 仍为 v2.6.0（本仓内置同一版本，Intel 签名 SHA256 已登记），无新发布二进制可升级。待上游发布 v2.7.0+ 时再按既有流程替换 tools/PresentMon 二进制并更新 presentmon.json。仅推进 main 基线。\n\n【升级触发条件（2026-11-13 记录）】仅当上游出现带 `PresentMon-x.y.z-x64.exe` 资产的**正式 Release**、且内容包含 `AMD_FSR_FG`（FrameType 101，影响开启 FSR 帧生成时的应用帧归属判定）时才替换二进制。证据：仓库存在 v2.6.1 标签（95d0312），但 `releases/tags/v2.6.1` 返回 404（无 release、无签名资产），且该标签的 8 个提交不含这 3 项修正 —— 换 2.6.1 也拿不到 FSR-FG 修正。替换后须核对 Intel 签名并把新 SHA256 写入 tools/PresentMon/presentmon.json。本轮另确认：模块 18 只解析 MsBetweenPresents 列，帧类型字符串变化不破坏解析，但开 FSR FG 采集时旧版口径不可信（升级动机而非兼容缺陷）。\n\n【2026-11-20 评估 007f1cf→f50c407（issue #15）】1 提交 / 7 文件，全部为诊断日志与测试隔离：PresentMonTraceSession.cpp 为每个 provider 的 EnableTraceEx2 结果逐条记日志（此前 12 次调用共用一个 status 变量，失败被覆盖后静默）、RealtimePresentMonSession.cpp 在 Debug 级打印 tracked pid 与 ETW buffer/events lost、StartTracking/StopTracking 仅 debug 日志、TestProcess.h 让测试子进程用非生产 ETW 会话名以免顶掉已安装服务的 PMService 会话。无注册表/电源/调度/延迟参数变化，无 CSV 列语义变化（模块 18 只解析 MsBetweenPresents）；上游最新 Release 仍为 v2.6.0，升级触发条件未满足。0 项吸收，仅推进 main 基线。"
+      "note": "2026-11-13 评估 GameTechDev/PresentMon 362f2d9→007f1cf 共 3 项提交（issue #14）。5b706f1 新增 AMD FSR FG 帧类型、e4071c9 更新 ULT 文件、007f1cf 为 GUI 日志配置 UI（AppCef/Vue 的 LoggingConfigView、ApplyUiLoggingPolicy 等）。**不采纳**：三项全部落在 IntelPresentMon GUI 应用层与 SDK 枚举，本仓只用 console 采集器 exe 解析 CSV；上游最新 Release 仍为 v2.6.0（本仓内置同一版本，Intel 签名 SHA256 已登记），无新发布二进制可升级。待上游发布 v2.7.0+ 时再按既有流程替换 tools/PresentMon 二进制并更新 presentmon.json。仅推进 main 基线。\n\n【升级触发条件（2026-11-13 记录）】仅当上游出现带 `PresentMon-x.y.z-x64.exe` 资产的**正式 Release**、且内容包含 `AMD_FSR_FG`（FrameType 101，影响开启 FSR 帧生成时的应用帧归属判定）时才替换二进制。证据：仓库存在 v2.6.1 标签（95d0312），但 `releases/tags/v2.6.1` 返回 404（无 release、无签名资产），且该标签的 8 个提交不含这 3 项修正 —— 换 2.6.1 也拿不到 FSR-FG 修正。替换后须核对 Intel 签名并把新 SHA256 写入 tools/PresentMon/presentmon.json。本轮另确认：模块 18 只解析 MsBetweenPresents 列，帧类型字符串变化不破坏解析，但开 FSR FG 采集时旧版口径不可信（升级动机而非兼容缺陷）。\n\n【2026-11-20 评估 007f1cf→f50c407（issue #15）】1 提交 / 7 文件，全部为诊断日志与测试隔离：PresentMonTraceSession.cpp 为每个 provider 的 EnableTraceEx2 结果逐条记日志（此前 12 次调用共用一个 status 变量，失败被覆盖后静默）、RealtimePresentMonSession.cpp 在 Debug 级打印 tracked pid 与 ETW buffer/events lost、StartTracking/StopTracking 仅 debug 日志、TestProcess.h 让测试子进程用非生产 ETW 会话名以免顶掉已安装服务的 PMService 会话。无注册表/电源/调度/延迟参数变化，无 CSV 列语义变化（模块 18 只解析 MsBetweenPresents）；上游最新 Release 仍为 v2.6.0，升级触发条件未满足。0 项吸收，仅推进 main 基线。\n\n【2026-12-05 评估 f50c407→9f01bdf 及 Release v2.6.1（issue #16）】main 新增 9 提交（PC latency 归属修正、--qpc_time_ms 列名、presentbench、Simulation FPS 指标、watch/wait CLI、ETW/DWM flip 等）。正式 Release v2.6.1 已发布（对应 commit 95d0312），为设备匹配、service 空闲功耗与安装器补丁，仍不含 AMD_FSR_FG（FrameType 101），升级触发条件未满足；仓库内置二进制仍为 v2.6.0（见 tools/PresentMon/presentmon.json），last_synced_release 标记为 v2.6.1 表示已评估且不重复告警，main 基线推进至 9f01bdf。"
     }
   },
   "blocked": {

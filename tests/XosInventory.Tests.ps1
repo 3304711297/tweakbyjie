@@ -435,18 +435,18 @@ Describe 'XOS 清单产物' {
         $script:actions = @($script:manifest.actions)
     }
 
-    It '基线记录 808 条动作与类型分布' {
-        $script:manifest.action_count | Should -Be 808
-        $script:actions.Count | Should -Be 808
+    It '基线记录 821 条动作与类型分布' {
+        $script:manifest.action_count | Should -Be 821
+        $script:actions.Count | Should -Be 821
         ($script:actions | Group-Object type | ForEach-Object { "$($_.Name)=$($_.Count)" } | Sort-Object) |
-            Should -Be @('appx=1', 'cmd=17', 'file=13', 'powerShell=84', 'registryKey=42', 'registryValue=475', 'run=50', 'service=50', 'taskKill=17', 'writeStatus=59')
+            Should -Be @('appx=1', 'cmd=17', 'file=13', 'powerShell=84', 'registryKey=42', 'registryValue=491', 'run=47', 'service=50', 'taskKill=17', 'writeStatus=59')
     }
 
     It '每条都有稳定 id、非空 key 与 64 位指纹' {
         @($script:actions | Where-Object { $_.id -notmatch '^[0-9a-f]{16}(-[0-9]+)?$' }).Count | Should -Be 0
         @($script:actions | Where-Object { [string]::IsNullOrWhiteSpace($_.key) }).Count | Should -Be 0
         @($script:actions | Where-Object { $_.fingerprint -notmatch '^[0-9a-f]{64}$' }).Count | Should -Be 0
-        @($script:actions.id | Sort-Object -Unique).Count | Should -Be 808
+        @($script:actions.id | Sort-Object -Unique).Count | Should -Be $script:actions.Count
     }
 
     It '顶层记录 source/branch/reviewed_head/reviewed_at/generated_at/file_hashes' {

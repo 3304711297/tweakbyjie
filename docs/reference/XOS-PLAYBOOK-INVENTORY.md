@@ -11,19 +11,58 @@
 > 行号口径：`custom.yml:行号` 指动作**起始行**；多行块（`!powerShell`/`!cmd` 的 `command: >-`）内引用的具体语句可能相差数行，按值名/命令名检索为准。
 
 <!-- XOS-INVENTORY:DELTA:START -->
-## 上游变动（由 `-Apply` 生成，勿手改）
+## 上游变动（自动维护，勿手改）
 
 > 本节由 `tools/check-xos-inventory.ps1 -Apply` 在人工确认后刷新：对比 `tools/xos-playbook-inventory.json` 基线与上游 `dev` 当前 `Configuration/custom.yml`。CI 只核查、不写文件；人工结论请写在区块之外的章节。
 
 | 项目 | 值 |
 | --- | --- |
 | 基准 head（人工审阅） | `0ed60c309495`（2026-11-20） |
-| 本次 head | `0ed60c309495` |
-| 检测时间 | `2026-11-20T07:39:58Z` |
-| 动作总数 | 808 |
-| 新增 / 删除 / 变更 | 0 / 0 / 0 |
+| 本次 head | `d0e8e2e54272` |
+| 检测时间 | `2026-12-05T08:52:02Z` |
+| 动作总数 | 821 |
+| 新增 / 删除 / 变更 | 18 / 5 / 1 |
 
-**结论**：上游 `dev` 相对基准无动作级变动，808 条动作的类型与指纹全部一致。
+**结论**：检测到 **24** 项动作级变动，新增与变更项均需人工复核后再决定是否吸收。
+
+### 新增（待复核）18 项
+
+| 类型 | key | 行号 |
+| --- | --- | --- |
+| `registryValue` | hkcu\software\policies\microsoft\windows\windowsai\|disableclicktodo | 514 |
+| `registryValue` | hklm\software\microsoft\windows\currentversion\policies\paint\|disablecocreator | 519 |
+| `registryValue` | hklm\software\microsoft\windows\currentversion\policies\paint\|disablegenerativefill | 520 |
+| `registryValue` | hklm\software\microsoft\windows\currentversion\policies\paint\|disableimagecreator | 518 |
+| `registryValue` | hklm\software\microsoft\windows\currentversion\shell\shelluihosts\crossdeviceresumehost\|processpath | 1423 |
+| `registryValue` | hklm\software\policies\microsoft\edge\|composeinlineenabled | 524 |
+| `registryValue` | hklm\software\policies\microsoft\edge\|copilotpagecontext | 522 |
+| `registryValue` | hklm\software\policies\microsoft\edge\|edgehistoryaisearchenabled | 523 |
+| `registryValue` | hklm\software\policies\microsoft\edge\|genailocalfoundationalmodelsettings | 525 |
+| `registryValue` | hklm\software\policies\microsoft\edge\|hubssidebarenabled | 521 |
+| `registryValue` | hklm\software\policies\microsoft\windows\appcompat\|disableinventory | 555 |
+| `registryValue` | hklm\software\policies\microsoft\windows\appcompat\|disableuar | 556 |
+| `registryValue` | hklm\software\policies\microsoft\windows\appprivacy\|letappsaccesssystemaimodels | 516 |
+| `registryValue` | hklm\software\policies\microsoft\windows\windowsai\|allowrecallenablement | 548 |
+| `registryValue` | hklm\software\policies\microsoft\windows\windowsai\|disableclicktodo | 513 |
+| `registryValue` | hklm\software\policies\microsoft\windows\windowsai\|disablesettingsagent | 515 |
+| `registryValue` | hklm\software\policies\windowsnotepad\|disableaifeatures | 517 |
+| `run` | bcdedit.exe\|/set {current} description "XOS-Playbook-V0.822" | 849 |
+
+### 删除（待复核）5 项
+
+| 类型 | key | 原行号 |
+| --- | --- | --- |
+| `registryValue` | hkcu\software\policies\microsoft\windows\windowsai\|allowrecallenablement | 538 |
+| `run` | bcdedit.exe\|/set {current} description "XOS-Playbook-V0.816" | 837 |
+| `run` | XSudo.exe\|--TrustedInstaller --NoLogo reg.exe add "HKLM\SOFTWARE\Microsoft\Windows Defender\Spynet" /v SpyNetReporting /t REG_DWORD /d 0 /f | 254 |
+| `run` | XSudo.exe\|--TrustedInstaller --NoLogo reg.exe add "HKLM\SYSTEM\CurrentControlSet\Control\WMI\Autologger\DefenderApiLogger" /v Start /t REG_DWORD /d 0 /f | 255 |
+| `run` | XSudo.exe\|--TrustedInstaller --NoLogo reg.exe add "HKLM\SYSTEM\CurrentControlSet\Control\WMI\Autologger\DefenderAuditLogger" /v Start /t REG_DWORD /d 0 /f | 256 |
+
+### 变更（待复核）1 项
+
+| 类型 | key | 行号 | 原行号 | 旧指纹 | 新指纹 |
+| --- | --- | --- | --- | --- | --- |
+| `powerShell` | $cs = Get-CimInstance -ClassName Win32_ComputerSystem -ErrorAction SilentlyContinue; $guest = (-not $cs) -or ($cs.Manufa | 758 | 746 | `613c08273397` | `5a54176c88d9` |
 <!-- XOS-INVENTORY:DELTA:END -->
 
 ## 0. 计数口径（先读这段再看表）
