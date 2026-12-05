@@ -6,7 +6,7 @@
 - **性质**：只读审计。未修改任何仓库、未 comment/close、未 push
 - **日期**：2026-11-20
 
-> **文件性质与维护方式**：第 0–5 节是**人工审查结论**，只在人复核后手工修改；顶部「上游变动」区块由 `tools/check-xos-inventory.ps1 -Apply`（人工显式执行）写入，CI 的 upstream-watch 只跑同一脚本的**只读核查**并把结论贴到 issue，**不改文档、不改基线、不提交**。动作级指纹基线见 `tools/xos-playbook-inventory.json`（dev @0ed60c3，808 条）。
+> **文件性质与维护方式**：第 0–5 节是**人工审查结论**，只在人复核后手工修改；顶部「上游变动」区块由 `tools/check-xos-inventory.ps1 -Apply`（人工显式执行）写入，CI 的 upstream-watch 只跑同一脚本的**只读核查**并把结论贴到 issue，**不改文档、不改基线、不提交**。动作级指纹基线见 `tools/xos-playbook-inventory.json`（当前复核基线 `dev @d0e8e2e`，821 条；2026-11-20 初版全量审计 `0ed60c3` 共 808 条，2026-12-05 完成增量复核）。
 
 > 行号口径：`custom.yml:行号` 指动作**起始行**；多行块（`!powerShell`/`!cmd` 的 `command: >-`）内引用的具体语句可能相差数行，按值名/命令名检索为准。
 
@@ -17,52 +17,13 @@
 
 | 项目 | 值 |
 | --- | --- |
-| 基准 head（人工审阅） | `0ed60c309495`（2026-11-20） |
+| 基准 head（人工审阅） | `d0e8e2e54272`（2026-12-05） |
 | 本次 head | `d0e8e2e54272` |
 | 检测时间 | `2026-12-05T08:52:02Z` |
 | 动作总数 | 821 |
-| 新增 / 删除 / 变更 | 18 / 5 / 1 |
+| 新增 / 删除 / 变更 | 0 / 0 / 0 |
 
-**结论**：检测到 **24** 项动作级变动，新增与变更项均需人工复核后再决定是否吸收。
-
-### 新增（待复核）18 项
-
-| 类型 | key | 行号 |
-| --- | --- | --- |
-| `registryValue` | hkcu\software\policies\microsoft\windows\windowsai\|disableclicktodo | 514 |
-| `registryValue` | hklm\software\microsoft\windows\currentversion\policies\paint\|disablecocreator | 519 |
-| `registryValue` | hklm\software\microsoft\windows\currentversion\policies\paint\|disablegenerativefill | 520 |
-| `registryValue` | hklm\software\microsoft\windows\currentversion\policies\paint\|disableimagecreator | 518 |
-| `registryValue` | hklm\software\microsoft\windows\currentversion\shell\shelluihosts\crossdeviceresumehost\|processpath | 1423 |
-| `registryValue` | hklm\software\policies\microsoft\edge\|composeinlineenabled | 524 |
-| `registryValue` | hklm\software\policies\microsoft\edge\|copilotpagecontext | 522 |
-| `registryValue` | hklm\software\policies\microsoft\edge\|edgehistoryaisearchenabled | 523 |
-| `registryValue` | hklm\software\policies\microsoft\edge\|genailocalfoundationalmodelsettings | 525 |
-| `registryValue` | hklm\software\policies\microsoft\edge\|hubssidebarenabled | 521 |
-| `registryValue` | hklm\software\policies\microsoft\windows\appcompat\|disableinventory | 555 |
-| `registryValue` | hklm\software\policies\microsoft\windows\appcompat\|disableuar | 556 |
-| `registryValue` | hklm\software\policies\microsoft\windows\appprivacy\|letappsaccesssystemaimodels | 516 |
-| `registryValue` | hklm\software\policies\microsoft\windows\windowsai\|allowrecallenablement | 548 |
-| `registryValue` | hklm\software\policies\microsoft\windows\windowsai\|disableclicktodo | 513 |
-| `registryValue` | hklm\software\policies\microsoft\windows\windowsai\|disablesettingsagent | 515 |
-| `registryValue` | hklm\software\policies\windowsnotepad\|disableaifeatures | 517 |
-| `run` | bcdedit.exe\|/set {current} description "XOS-Playbook-V0.822" | 849 |
-
-### 删除（待复核）5 项
-
-| 类型 | key | 原行号 |
-| --- | --- | --- |
-| `registryValue` | hkcu\software\policies\microsoft\windows\windowsai\|allowrecallenablement | 538 |
-| `run` | bcdedit.exe\|/set {current} description "XOS-Playbook-V0.816" | 837 |
-| `run` | XSudo.exe\|--TrustedInstaller --NoLogo reg.exe add "HKLM\SOFTWARE\Microsoft\Windows Defender\Spynet" /v SpyNetReporting /t REG_DWORD /d 0 /f | 254 |
-| `run` | XSudo.exe\|--TrustedInstaller --NoLogo reg.exe add "HKLM\SYSTEM\CurrentControlSet\Control\WMI\Autologger\DefenderApiLogger" /v Start /t REG_DWORD /d 0 /f | 255 |
-| `run` | XSudo.exe\|--TrustedInstaller --NoLogo reg.exe add "HKLM\SYSTEM\CurrentControlSet\Control\WMI\Autologger\DefenderAuditLogger" /v Start /t REG_DWORD /d 0 /f | 256 |
-
-### 变更（待复核）1 项
-
-| 类型 | key | 行号 | 原行号 | 旧指纹 | 新指纹 |
-| --- | --- | --- | --- | --- | --- |
-| `powerShell` | $cs = Get-CimInstance -ClassName Win32_ComputerSystem -ErrorAction SilentlyContinue; $guest = (-not $cs) -or ($cs.Manufa | 758 | 746 | `613c08273397` | `5a54176c88d9` |
+**结论**：上游 `dev` 相对基准无动作级变动，821 条动作的类型与指纹全部一致。
 <!-- XOS-INVENTORY:DELTA:END -->
 
 ## 0. 计数口径（先读这段再看表）
@@ -85,6 +46,20 @@ dev 只改了 3 个文件：`Configuration/custom.yml` +9/−4、`Executables/Re
 | `playbook.conf` 版本 0.812→0.816；BCD 描述同步改 `XOS-Playbook-V0.816` | `playbook.conf:5,7,10`；`custom.yml:837` | 版本号/品牌 | **C**（范围外，不单列动作） |
 
 > 已采纳项已按 dev 复核：TdrDelay 在 dev 仍是 **12**（`custom.yml:463`），与本轮已采纳口径一致；其余 4 个机制值未变。
+
+### 0.2 dev `0ed60c3 → d0e8e2e` 增量复核（2026-12-05，v0.817–v0.822）
+
+7 个提交，动作总数由 **808** 变为 **821**（新增 18 / 删除 5 / 变更 1），**0 项吸收**：
+
+| 变动 | 条数 | 内容与位置 | 本清单归组与结论 |
+|---|---:|---|---|
+| 新增（AI / Recall / Copilot 移除） | 14 | `WindowsAI\DisableClickToDo`（HKLM/HKCU）、`DisableSettingsAgent`、`LetAppsAccessSystemAIModels`、Notepad/Paint/Edge AI 策略（`custom.yml:513-525`）及 `HKLM\...\WindowsAI\AllowRecallEnablement`（`:548`） | **A**（A08 功能删除），不吸纳 |
+| 新增（AppCompat 遥测） | 2 | `Policies\...\AppCompat\DisableInventory=1`、`\DisableUAR=1`（`custom.yml:555-556`） | **A**（A07 遥测全关），不吸纳 |
+| 新增（跨设备恢复默认关） | 1 | `ShellUIHosts\CrossDeviceResumeHost\ProcessPath`（`custom.yml:1423`） | **A**（功能删除），不吸纳 |
+| 新增 / 删除（BCD 描述版本号） | +1 / −1 | `XOS-Playbook-V0.816`（原 `:837`）替换为 `XOS-Playbook-V0.822`（`:849`） | **C**（范围外），不吸纳 |
+| 删除（HKCU Recall 迁移） | 1 | `HKCU\...\WindowsAI\AllowRecallEnablement`（原 `:538`），已迁至 HKLM | **A**（同步删除） |
+| 删除（`enable-defender` 重复 `XSudo` 写入） | 3 | `XSudo.exe` 写 `SpyNetReporting=0`、`DefenderApiLogger/DefenderAuditLogger Start=0`（原 `:254-256`） | **B04 清理**：上游自行移除重复与 boot-start 误写；本仓 B04 已用 `Start=4`（仅服务键存在时写），无需改动 |
+| 变更（Hyper-V 禁用失败提示） | 1 | `powerShell`（`:758`）仅在失败输出前加 `FAILED:` 前缀 | **A**（无系统行为变更） |
 
 ## 1. 总览计数
 
@@ -153,7 +128,7 @@ dev 只改了 3 个文件：`Configuration/custom.yml` +9/−4、`Executables/Re
 |---|---|---|---|
 | TimerCoalescing=0 | custom.yml:314 | `HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Windows` | Registry.ps1:165 同名同值 + :192 回读校验 + 快照回滚 |
 | DisablePageCombining=1 | custom.yml:320 | `Session Manager\Memory Management` | Registry.ps1:179 同值；另优先 `Disable-MMAgent -PageCombining`（:175），口径更严 |
-| TdrDelay=12 | custom.yml:463 | `Control\GraphicsDrivers` | Registry.ps1:98（现为 10，**2026-11-20 拍板跟随上游改为 12，待在 tweakbyjie 落改**），含 :108 回读校验 |
+| TdrDelay=12 | custom.yml:463 | `Control\GraphicsDrivers` | Registry.ps1:98（**已在 `9311578` 落改由 10 改为 12**），含 :108 回读校验 |
 | MousewheelAnimationDurationMs=0 | custom.yml:414 | `HKLM\SOFTWARE\Microsoft\Windows\Dwm` | Registry.ps1:182 |
 | MSISupported=1 + 删 Affinity Policy\DevicePriority | custom.yml:894（脚本内 897-901） | 对 IDE/Video/Network 三类设备写 MSISupported=1，并删 DevicePriority | Msi.ps1:58（写 1 + 回读）、Msi.ps1:75 `Remove-MsiAffinityDevicePriority`（本轮新增清理） |
 | 每接口 TcpAckFrequency/TCPNoDelay=1 + 网卡/PCI/USB 节能关闭 | custom.yml:1001 → network.bat:61-68,72-127 | `Tcpip\Parameters\Interfaces\*`；`Class\{4d36e972}\*`；`USBHUB3/usbccgp/pci\Parameters` | Network.ps1:101（每接口 + 先快照 + 回滚删值）—— **本轮新落地** |
@@ -260,7 +235,7 @@ dev 只改了 3 个文件：`Configuration/custom.yml` +9/−4、`Executables/Re
 ### 3.2 B. 安全削弱（27 条）
 
 > **2026-11-20 增补（用户拍板）：本组 27 条已全部吸纳，落地为菜单 20「安全削弱」。**
-> 实现：`Modules/SecurityWeakening.ps1`（13 个独立项 B01–B13 的写入表与执行器）+ `Modules/Backup.SecurityWeakening.ps1`（逐值快照、进程缓解 XML 快照与恢复）。
+> 实现：`Modules/SecurityWeakening.ps1`（13 个独立项 B01–B13 的写入表与执行器）+ `Modules/Backup.TypedValues.ps1`（通用逐值快照）+ `Modules/Backup.SecurityWeakening.ps1`（进程缓解 XML 快照与恢复）。
 > 约束：默认什么都不做；每项单独执行；逐项 `I-UNDERSTAND-RISK`（B13 另用 `I-UNDERSTAND-MITIGATIONS-OFF`）；写入前落 `security-weakening-backup.json`，可整体恢复。
 > 下表保留审计当时的「未采纳原因」作为风险记录，落地位置与取舍见 3.2.1。
 
@@ -438,7 +413,7 @@ dev 只改了 3 个文件：`Configuration/custom.yml` +9/−4、`Executables/Re
 
 ### 5.2 本轮结论变化
 
-- **TdrDelay**：由「本仓保留 10、不跟随上游 12」改为**跟随上游取 12**（2026-11-20 用户拍板，待在本仓落改）；已从「未采纳/不跟随」移入第 2 节「已采纳」。
+- **TdrDelay**：由「本仓保留 10、不跟随上游 12」改为**跟随上游取 12**（2026-11-20 用户拍板，已在 `9311578` 于 `Modules/Registry.ps1:98,108` 落改）；已从「未采纳/不跟随」移入第 2 节「已采纳」。
 - 其余已采纳机制（TimerCoalescing、PageCombining、DWM 滚轮、MSISupported）在上游仍存在且值一致，无变化。
 
 ### 5.3 建议反馈给上游的 3 个问题（只读审计发现，未提 issue）
@@ -453,9 +428,9 @@ dev 只改了 3 个文件：`Configuration/custom.yml` +9/−4、`Executables/Re
 - 动作总数：dev 逐行解析得 **808**；main 804 与预给 10 类统计逐项相等（见 1.1），增量 4 条与 0.1 节一一对应。
 - 六组分区：脚本对每条动作求唯一归属，无归属 0 条、重复归属 0 条；六组之和 **808**。
 - 注册表：**475** 条全部落组，分布见下表；按功能域合并为 40 余行，每行标注条数与行号范围。
-- 基准分支：所有行号均为 **dev @ 0ed60c3**，已用 main→dev 偏移映射逐条校验（每行动作类型一致）。
-- 本地证据：所有「已覆盖」给出 `Modules/*.ps1` 行号；候选给出 `rg` 0 命中的检索词。
-- 只读：未修改 `xos-playbook` 与 `tweakbyjie` 任何文件，未执行任何 playbook 动作。
+- 基准分支：初版全量审计行号均为 **dev @ 0ed60c3**，已用 main→dev 偏移映射逐条校验；2026-12-05 增量复核至 **dev @ d0e8e2e**（821 条，`review_state` 全为 `reviewed`，见 0.2 节）。
+- 本地证据：所有「已覆盖」给出 `Modules/*.ps1` 行号；候选给出 `rg` 0 命中的检索词（第 4 节 6 项候选与 B 组 27 条后续已分别落地为菜单 21 / 菜单 20）。
+- 只读：初版审计未修改 `xos-playbook` 与 `tweakbyjie` 任何文件，未执行任何 playbook 动作；后续增量复核仅刷新基线，仍未运行上游 playbook。
 
 | registryValue 归组 | 条数 |
 |---|---|
