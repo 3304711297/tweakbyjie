@@ -14,7 +14,7 @@ tweakbyjie 优化项
 
 ## 检查分类
 
-以下条目与 youshouldknow 的 `docs/项目导航/tweakbyjie-coverage-manifest.json` 49 个清单项一一对应，编号即清单 ID。
+以下条目与 youshouldknow 的 `docs/项目导航/tweakbyjie-coverage-manifest.json` 52 个清单项一一对应，编号即清单 ID。
 
 - Core（主注册表执行项）
   - CORE-001：GameDVR AppCaptureEnabled
@@ -36,6 +36,7 @@ tweakbyjie 优化项
   - CORE-017：DisableWpbtExecution（WPBT 固件注入防御）
   - CORE-018：TaskbarEndTask（任务栏右键直接结束任务）
   - CORE-019：PowerShellCore EnableTelemetry（关闭 PowerShell Core 遥测）
+  - CORE-020：可选偏好与系统行为（菜单 21：鼠标加速/FTH/长路径/PrtSc/输入预加载/主色提取）
 
 - CPU 调度
   - CPU-001：Win32PrioritySeparation
@@ -66,6 +67,7 @@ tweakbyjie 优化项
   - SECURITY-002：VBS / HVCI / Credential Guard / Hyper-V
   - SECURITY-003：Device Guard EFI 锁定清除
   - SECURITY-004：易受攻击驱动黑名单（VulnerableDriverBlocklistEnable）
+  - SECURITY-005：安全削弱（菜单 20，XOS B 组 13 项，逐项执行与快照恢复）
 
 - 游戏功能
   - GameDVR、Game Bar、Game Mode、Games Task 对应 Core 与 CPU 分类中的同名条目，不单独设编号
@@ -93,6 +95,7 @@ tweakbyjie 优化项
 
 - GameQos（网络 QoS 策略）
   - GAMEQOS-001：竞技游戏网络 QoS 策略（DSCP 46 优先标记 + Throttle Rate -1）
+  - GAMEQOS-002：有线网卡低延迟与网卡/PCI/USB 节能关闭（菜单 19，每接口 TCP + 节能开关）
 
 ## 完成标准
 
