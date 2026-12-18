@@ -435,11 +435,11 @@ Describe 'XOS 清单产物' {
         $script:actions = @($script:manifest.actions)
     }
 
-    It '基线记录 821 条动作与类型分布' {
-        $script:manifest.action_count | Should -Be 821
-        $script:actions.Count | Should -Be 821
+    It '基线记录 864 条动作与类型分布' {
+        $script:manifest.action_count | Should -Be 864
+        $script:actions.Count | Should -Be 864
         ($script:actions | Group-Object type | ForEach-Object { "$($_.Name)=$($_.Count)" } | Sort-Object) |
-            Should -Be @('appx=1', 'cmd=17', 'file=13', 'powerShell=84', 'registryKey=42', 'registryValue=491', 'run=47', 'service=50', 'taskKill=17', 'writeStatus=59')
+            Should -Be @('appx=1', 'cmd=17', 'file=13', 'powerShell=95', 'registryKey=43', 'registryValue=535', 'run=33', 'service=50', 'taskKill=17', 'writeStatus=60')
     }
 
     It '每条都有稳定 id、非空 key 与 64 位指纹' {
@@ -450,7 +450,7 @@ Describe 'XOS 清单产物' {
     }
 
     It '顶层记录 source/branch/reviewed_head/reviewed_at/generated_at/file_hashes' {
-        $script:manifest.source | Should -Be 'imribiy/xos-playbook'
+        $script:manifest.source | Should -Be 'imribiy/XOS'
         $script:manifest.branch | Should -Be 'dev'
         $script:manifest.reviewed_head | Should -Match '^[0-9a-f]{40}$'
         $script:manifest.reviewed_at | Should -Not -BeNullOrEmpty
@@ -461,11 +461,12 @@ Describe 'XOS 清单产物' {
         $script:manifest.last_seen_head | Should -Match '^[0-9a-f]{40}$'
     }
 
-    It 'file_hashes 覆盖 custom.yml、playbook.conf 与全部 Executables 文件' {
+    It 'file_hashes 覆盖 custom.yml、!task 子文件、playbook.conf 与全部 Executables 文件' {
         $names = @($script:manifest.file_hashes.PSObject.Properties.Name)
-        $names | Should -Contain 'Configuration/custom.yml'
-        $names | Should -Contain 'playbook.conf'
-        @($names | Where-Object { $_ -like 'Executables/*' }).Count | Should -BeGreaterThan 20
+        $names | Should -Contain 'Source/Playbook/Configuration/custom.yml'
+        @($names | Where-Object { $_ -like 'Source/Playbook/Configuration/xos/*.yml' }).Count | Should -BeGreaterOrEqual 31
+        $names | Should -Contain 'Source/Playbook/playbook.conf'
+        @($names | Where-Object { $_ -like 'Source/Playbook/Executables/*' }).Count | Should -BeGreaterThan 20
         foreach ($name in $names) {
             [string]$script:manifest.file_hashes.$name | Should -Match '^[0-9a-f]{64}$'
         }
@@ -517,5 +518,115 @@ Describe 'XOS 清单 -Apply（人工路径）' {
         $run.ExitCode | Should -Be 0
         Get-FileDigest $ws.Doc | Should -Be $docBefore
         Get-FileDigest $ws.Manifest | Should -Be $manifestBefore
+    }
+}
+
+Describe 'XOS !task 展开与路径解析' {
+    It '推导 Source/Playbook 与旧根路径布局的 playbook.conf 和 Executables 路径' {
+        $modern = Get-PlaybookDerivedPath -ConfigPath 'Source/Playbook/Configuration/custom.yml'
+        $modern.ConfigDir | Should -Be 'Source/Playbook/Configuration'
+        $modern.PlaybookRoot | Should -Be 'Source/Playbook'
+        $modern.ConfPath | Should -Be 'Source/Playbook/playbook.conf'
+        $modern.ExecutablesDir | Should -Be 'Source/Playbook/Executables'
+
+        $legacy = Get-PlaybookDerivedPath -ConfigPath 'Configuration/custom.yml'
+        $legacy.ConfigDir | Should -Be 'Configuration'
+        $legacy.PlaybookRoot | Should -Be ''
+        $legacy.ConfPath | Should -Be 'playbook.conf'
+        $legacy.ExecutablesDir | Should -Be 'Executables'
+    }
+
+    It '离线展开 !task 子文件（含嵌套与反斜杠路径），并记录子文件哈希' {
+        $dir = Join-Path $script:scratch 'task-expand'
+        $xosDir = Join-Path $dir 'xos'
+        New-Item -ItemType Directory -Path $xosDir -Force | Out-Null
+
+        $doc = Join-Path $dir 'INVENTORY.md'
+        [System.IO.File]::WriteAllText($doc, $script:docTemplate, [System.Text.UTF8Encoding]::new($false))
+
+        $rootYml = @'
+---
+actions:
+  - !task: {path: 'xos\01-first.yml'}
+  - !task:
+      path: 'xos/02-second.yml'
+'@
+        $sub1 = @'
+actions:
+  - !writeStatus: {status: 'Step 1'}
+  - !task: {path: 'xos\01b-nested.yml'}
+'@
+        $sub1b = @'
+actions:
+  - !registryValue: {path: 'HKLM\SOFTWARE\Test', value: 'Nested', type: REG_DWORD, data: '1'}
+'@
+        $sub2 = @'
+actions:
+  - !service: {name: 'DiagTrack', operation: change, startup: 4}
+'@
+
+        $customPath = Join-Path $dir 'custom.yml'
+        [System.IO.File]::WriteAllText($customPath, $rootYml, [System.Text.UTF8Encoding]::new($false))
+        [System.IO.File]::WriteAllText((Join-Path $xosDir '01-first.yml'), $sub1, [System.Text.UTF8Encoding]::new($false))
+        [System.IO.File]::WriteAllText((Join-Path $xosDir '01b-nested.yml'), $sub1b, [System.Text.UTF8Encoding]::new($false))
+        [System.IO.File]::WriteAllText((Join-Path $xosDir '02-second.yml'), $sub2, [System.Text.UTF8Encoding]::new($false))
+
+        $manifest = Join-Path $dir 'inventory.json'
+        $report = Join-Path $dir 'check.md'
+        $apply = Invoke-CheckTool -OfflinePath $customPath -HeadSha ('c' * 40) -DocumentPath $doc -ManifestPath $manifest -ReportPath $report -Apply
+        $apply.ExitCode | Should -Be 0
+
+        $saved = ConvertFrom-Json -InputObject (Get-Content -LiteralPath $manifest -Raw)
+        $saved.source | Should -Be 'imribiy/XOS'
+        $saved.action_count | Should -Be 3
+        @($saved.actions | ForEach-Object type) | Should -Be @('writeStatus', 'registryValue', 'service')
+        $hashNames = @($saved.file_hashes.PSObject.Properties.Name)
+        $hashNames | Should -Contain 'Source/Playbook/Configuration/custom.yml'
+        $hashNames | Should -Contain 'Source/Playbook/Configuration/xos/01-first.yml'
+        $hashNames | Should -Contain 'Source/Playbook/Configuration/xos/01b-nested.yml'
+        $hashNames | Should -Contain 'Source/Playbook/Configuration/xos/02-second.yml'
+
+        $check = Invoke-CheckTool -OfflinePath $customPath -HeadSha ('c' * 40) -DocumentPath $doc -ManifestPath $manifest -ReportPath $report
+        $check.ExitCode | Should -Be 0
+
+        $sub2Drift = @'
+actions:
+  - !service: {name: 'DiagTrack', operation: change, startup: 3}
+'@
+        [System.IO.File]::WriteAllText((Join-Path $xosDir '02-second.yml'), $sub2Drift, [System.Text.UTF8Encoding]::new($false))
+        $driftRun = Invoke-CheckTool -OfflinePath $customPath -HeadSha ('d' * 40) -DocumentPath $doc -ManifestPath $manifest -ReportPath $report
+        $driftRun.ExitCode | Should -Be 10
+        (Get-Content -LiteralPath $report -Raw) | Should -BeLike '*新增 0 / 删除 0 / 变更 1*'
+    }
+
+    It '引用的 !task 子文件缺失时退出码 20' {
+        $ws = New-CheckWorkspace -Name 'task-missing'
+        $missingRoot = New-ScratchFile -Name 'missing-task-custom.yml' -Content "actions:`n  - !task: {path: 'xos\\nope.yml'}`n"
+        $run = Invoke-CheckTool -OfflinePath $missingRoot -HeadSha ('b' * 40) -DocumentPath $ws.Doc -ManifestPath $ws.Manifest -ReportPath $ws.Report
+        $run.ExitCode | Should -Be 20
+    }
+
+    It '检测到 !task 循环引用时退出码 20' {
+        $dir = Join-Path $script:scratch 'task-cycle'
+        $xosDir = Join-Path $dir 'xos'
+        New-Item -ItemType Directory -Path $xosDir -Force | Out-Null
+        $ws = New-CheckWorkspace -Name 'task-cycle-ws'
+        $custom = Join-Path $dir 'custom.yml'
+        [System.IO.File]::WriteAllText($custom, "actions:`n  - !task: {path: 'xos\\a.yml'}`n", [System.Text.UTF8Encoding]::new($false))
+        [System.IO.File]::WriteAllText((Join-Path $xosDir 'a.yml'), "actions:`n  - !task: {path: 'xos\\b.yml'}`n", [System.Text.UTF8Encoding]::new($false))
+        [System.IO.File]::WriteAllText((Join-Path $xosDir 'b.yml'), "actions:`n  - !task: {path: 'xos\\a.yml'}`n", [System.Text.UTF8Encoding]::new($false))
+        $run = Invoke-CheckTool -OfflinePath $custom -HeadSha ('b' * 40) -DocumentPath $ws.Doc -ManifestPath $ws.Manifest -ReportPath $ws.Report
+        $run.ExitCode | Should -Be 20
+    }
+
+    It '拒绝越界 !task 路径（.. 或绝对路径）并返回退出码 20' {
+        $ws = New-CheckWorkspace -Name 'task-traversal'
+        $bad1 = New-ScratchFile -Name 'traversal-custom.yml' -Content "actions:`n  - !task: {path: '..\\secret.yml'}`n"
+        $run1 = Invoke-CheckTool -OfflinePath $bad1 -HeadSha ('b' * 40) -DocumentPath $ws.Doc -ManifestPath $ws.Manifest -ReportPath $ws.Report
+        $run1.ExitCode | Should -Be 20
+
+        $bad2 = New-ScratchFile -Name 'rooted-custom.yml' -Content "actions:`n  - !task: {path: '/etc/passwd'}`n"
+        $run2 = Invoke-CheckTool -OfflinePath $bad2 -HeadSha ('b' * 40) -DocumentPath $ws.Doc -ManifestPath $ws.Manifest -ReportPath $ws.Report
+        $run2.ExitCode | Should -Be 20
     }
 }

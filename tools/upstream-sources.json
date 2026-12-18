@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "last_check": "2026-12-05",
+  "last_check": "2026-12-18",
   "sources": {
     "Kiwi-Tweaks": {
       "repo": "contactkiwitweaks-stack/Kiwi-Tweaks",
@@ -98,29 +98,30 @@
         "codex/update-v3-release": "7ed7a73"
       }
     },
-    "xos-playbook": {
-      "repo": "imribiy/xos-playbook",
+    "XOS": {
+      "repo": "imribiy/XOS",
       "last_synced_release": "",
-      "description": "xos-playbook (XOS 迁移后的 AME Wizard playbook；优化规则与 Executables 脚本的实际承载库)。**跟踪 dev 分支（开发者 beta）**，基线 0ed60c3。本轮吸收：① 每接口 TcpAckFrequency/TCPNoDelay（仅有线物理网卡）与 ② 网卡/PCI/USB 节能关闭（只改已存在 REG_DWORD、先快照、可逐值还原）→ 菜单 19 Modules/Network.ps1 + Modules/Backup.Network.ps1；另含 Affinity Policy\\DevicePriority 清理 → 菜单 13 Modules/Msi.ps1（删除前快照）；另跟随上游把 TdrDelay 由 10 改为 12。**2026-11-20 第二轮按用户要求把 3.2 节 B 组（安全削弱 27 条动作）全部吸纳为菜单 20**（Modules/SecurityWeakening.ps1 + Modules/Backup.TypedValues.ps1 + Modules/Backup.SecurityWeakening.ps1，13 个逐项开关、默认不执行、先快照、可整体恢复）；**第 4 节 6 个候选吸纳为菜单 21**（Modules/Preferences.ps1，逐项开关 + preferences-backup.json），第 4 节末尾「明确不建议纳入」的疑似候选未纳入。未吸收：PowerThrottlingOff/EnergyEstimationEnabled、任务栏悬停 250ms + SmoothScroll=0、Segment Heap 只读检测（上游写法错位）；dev 相对 main 新增的 WaitToKillServiceTimeout=2000、HiberbootEnabled=0（关闭快速启动）与 Reserved Storage 步骤未经用户批准，仅登记不吸收。",
+      "description": "XOS (imribiy/XOS；原 imribiy/xos-playbook 已于 d407b96 合并回本仓 Source/Playbook/，旧独立仓已返回 404 迁入 retired)。**跟踪 dev 分支（开发者 beta）**，当前复核基线 907b4c8。已吸收：TimerCoalescing/PageCombining/TdrDelay(12s)/DWM 滚轮/PCIe MSI + DevicePriority 清理 → 菜单 1/13；每接口 TcpAckFrequency/TCPNoDelay（仅有线物理网卡）与网卡/PCI/USB 节能关闭 → 菜单 19；B 组安全削弱 27 条动作 → 菜单 20；第 4 节 6 个候选 → 菜单 21。2026-12-18 评估原 xos-playbook d0e8e2e→imribiy/XOS dev 907b4c8（XOS 1.1.2–1.1.7 Beta / Playbook V0.825–V0.829）：0 项吸收；清单与核查脚本已迁至 imribiy/XOS Source/Playbook/Configuration/custom.yml（含 31 个 xos/*.yml !task 子文件展开）并刷新至 864 条。",
       "track_new_branches": false,
       "branches": [
         "dev"
       ],
       "last_synced_commits": {
-        "dev": "d0e8e2e"
+        "dev": "907b4c8"
       },
-      "note": "2026-11-20 正式纳入看门：作者把优化规则从 imribiy/XOS 迁到本库，旧库 retired 仅作署名。看门跟踪 dev 分支（开发者 beta），基线 0ed60c3（dev 相对 main ca69d82 仅改 Configuration/custom.yml（新增 WaitToKillServiceTimeout=2000、HiberbootEnabled=0、Reserved Storage 步骤）、新增 Executables/ReservedStorage.ps1 与 playbook.conf；network.bat、TdrDelay、DevicePriority 均未变）。本轮落地 ①② + Affinity Policy DevicePriority 清理 + TdrDelay 12，其余候选（PowerThrottling/EnergyEstimation、任务栏悬停、Segment Heap）与 dev 新增三项均未获批准，保持不吸收。\n\n2026-12-05 评估 0ed60c3→d0e8e2e（issue #16，v0.817–v0.822 共 7 提交）：新增 18 项（14 项 AI/Recall/Copilot 移除、2 项 AppCompat 遥测、CrossDeviceResumeHost 与 BCD 版本号）、删除 5 项（含 enable-defender 分支重复的 XSudo Defender 日志写入与 HKCU Recall）、变更 1 项（Hyper-V 失败输出文案）。均属功能删除/遥测/品牌或上游清理，0 项吸收；清单基线已刷新至 d0e8e2e（821 条动作）。上游新设 main 分支（a668808, V0.819 stable）为 dev 子集，设 track_new_branches=false 维持仅跟踪 dev。"
+      "note": "2026-11-20 曾因作者拆分迁出至 imribiy/xos-playbook（0ed60c3→d0e8e2e）；后续作者于 d407b96（XOS 1.1.2 Beta / Playbook V0.825: unified public repository）把 playbook 合并回主仓 imribiy/XOS 的 Source/Playbook/ 目录，原独立仓 imribiy/xos-playbook 撤下并返回 404。\n\n2026-12-05 评估 0ed60c3→d0e8e2e（issue #16，v0.817–v0.822 共 7 提交）：新增 18 / 删除 5 / 变更 1，0 项吸收，基线 821 条。\n\n2026-12-18 评估 d0e8e2e→imribiy/XOS dev 907b4c8（XOS 1.1.2–1.1.7 Beta / Playbook V0.825–V0.829）：custom.yml 拆分为顶层清单 + 31 个 xos/*.yml（!task 委派），动作数由 821 增至 864（新增 72 / 删除 29 / 变更 5），叠加 Executables/* 调整（network.bat 新增 *InterruptModeration/ITR/*FlowControl/DMACoalescing=0 与 PacketCoalescingFilter Disabled，laptop-desktop.bat 新增 StorageD3/stornvme/音频 D3 清零等）。经逐项审核 **0 项吸收**：新增项均为 AppX 分组移除、XOS.CabInstaller 右键关联、ms-gamebar 重定向、Defender 服务停用合并、IFEO 劫持 Copilot/Edge 安装器、Windows Update 强策略及有功耗/稳定性风险的网卡/D3 硬开关，与本仓「仅改可控项 + 先快照 + 可逐值回滚」边界不符或已被菜单 1/5/19/20/21 覆盖。已同步修复 check-xos-inventory.ps1 路径推导与 !task 递归展开，并将清单与基线刷新至 907b4c8（864 条全部 reviewed）。imribiy/XOS Releases 目前全部标记 prerelease，保持 last_synced_release 为空、仅跟踪 dev（main 为其子集）。"
     },
     "Delta-Force-Graphics-Optimizer": {
       "repo": "Leonard8818/-Delta-Force-Graphics-Optimizer",
-      "last_synced_release": "v0.23.0.54",
-      "description": "三角洲行动画面优化助手（已评估 Release v0.23.0.53；该 tag 与 v0.23.0.52 指向同一提交 9fab79d，唯一改动是 README 里网址由 df.ltz88.cn 换为 fpsbang.com，0 项可吸收；公开源码仍停在 v0.23.0.13，二进制不与源码同步。只按公开源码吸收机制，不运行其二进制）。吸收：选择性还原的冲突检测设计（记录工具写入值→还原前比对→检测到后续修改则拒绝覆盖）→ Modules/Backup.Registry.ps1；只读体检四项的实现思路（PCIe 链路/VC++ v14/内存频率/NVIDIA App 自动优化）→ Modules/Diagnostics.ps1（模块 15）。未采纳：显卡型号伪装、隐藏电源项、自动调优状态机、遥测与 PawnIO 内核驱动",
+      "last_synced_release": "v0.23.0.55",
+      "description": "三角洲行动画面优化助手（2026-12-18 已评估 Release v0.23.0.55；与 v0.23.0.54/v0.23.0.53/v0.23.0.52 同指提交 9fab79d，0 项源码增量；公开源码仍停在 v0.23.0.13，二进制不与源码同步，仅按公开源码吸收机制，不运行其二进制）。吸收：选择性还原的冲突检测设计 → Modules/Backup.Registry.ps1；四项只读体检实现思路 → Modules/Diagnostics.ps1（模块 15）。未采纳：显卡型号伪装、隐藏电源项、自动调优状态机、遥测与 PawnIO 内核驱动",
       "branches": [
         "main"
       ],
       "last_synced_commits": {
         "main": "9fab79d"
-      }
+      },
+      "note": "2026-12-18 评估 Release v0.23.0.54→v0.23.0.55（issue #18）：tag 与 main 仍同指 9fab79d（0 项公开源码提交变化），Release 说明为新增「改枪码」工具、多款显卡伪装型号及会员电源计划/一键口琴/UI/设备名额等闭源客户端功能修复。无公开可审计源码实现，且显卡伪装与未审闭源二进制属红线排除项，0 项吸收，仅推进 last_synced_release 至 v0.23.0.55。"
     },
     "PresentMon": {
       "repo": "GameTechDev/PresentMon",
@@ -131,9 +132,9 @@
         "main"
       ],
       "last_synced_commits": {
-        "main": "9f01bdf"
+        "main": "02aa098"
       },
-      "note": "2026-11-13 评估 GameTechDev/PresentMon 362f2d9→007f1cf 共 3 项提交（issue #14）。5b706f1 新增 AMD FSR FG 帧类型、e4071c9 更新 ULT 文件、007f1cf 为 GUI 日志配置 UI（AppCef/Vue 的 LoggingConfigView、ApplyUiLoggingPolicy 等）。**不采纳**：三项全部落在 IntelPresentMon GUI 应用层与 SDK 枚举，本仓只用 console 采集器 exe 解析 CSV；上游最新 Release 仍为 v2.6.0（本仓内置同一版本，Intel 签名 SHA256 已登记），无新发布二进制可升级。待上游发布 v2.7.0+ 时再按既有流程替换 tools/PresentMon 二进制并更新 presentmon.json。仅推进 main 基线。\n\n【升级触发条件（2026-11-13 记录）】仅当上游出现带 `PresentMon-x.y.z-x64.exe` 资产的**正式 Release**、且内容包含 `AMD_FSR_FG`（FrameType 101，影响开启 FSR 帧生成时的应用帧归属判定）时才替换二进制。证据：仓库存在 v2.6.1 标签（95d0312），但 `releases/tags/v2.6.1` 返回 404（无 release、无签名资产），且该标签的 8 个提交不含这 3 项修正 —— 换 2.6.1 也拿不到 FSR-FG 修正。替换后须核对 Intel 签名并把新 SHA256 写入 tools/PresentMon/presentmon.json。本轮另确认：模块 18 只解析 MsBetweenPresents 列，帧类型字符串变化不破坏解析，但开 FSR FG 采集时旧版口径不可信（升级动机而非兼容缺陷）。\n\n【2026-11-20 评估 007f1cf→f50c407（issue #15）】1 提交 / 7 文件，全部为诊断日志与测试隔离：PresentMonTraceSession.cpp 为每个 provider 的 EnableTraceEx2 结果逐条记日志（此前 12 次调用共用一个 status 变量，失败被覆盖后静默）、RealtimePresentMonSession.cpp 在 Debug 级打印 tracked pid 与 ETW buffer/events lost、StartTracking/StopTracking 仅 debug 日志、TestProcess.h 让测试子进程用非生产 ETW 会话名以免顶掉已安装服务的 PMService 会话。无注册表/电源/调度/延迟参数变化，无 CSV 列语义变化（模块 18 只解析 MsBetweenPresents）；上游最新 Release 仍为 v2.6.0，升级触发条件未满足。0 项吸收，仅推进 main 基线。\n\n【2026-12-05 评估 f50c407→9f01bdf 及 Release v2.6.1（issue #16）】main 新增 9 提交（PC latency 归属修正、--qpc_time_ms 列名、presentbench、Simulation FPS 指标、watch/wait CLI、ETW/DWM flip 等）。正式 Release v2.6.1 已发布（对应 commit 95d0312），为设备匹配、service 空闲功耗与安装器补丁，仍不含 AMD_FSR_FG（FrameType 101），升级触发条件未满足；仓库内置二进制仍为 v2.6.0（见 tools/PresentMon/presentmon.json），last_synced_release 标记为 v2.6.1 表示已评估且不重复告警，main 基线推进至 9f01bdf。"
+      "note": "2026-11-13 评估 GameTechDev/PresentMon 362f2d9→007f1cf 共 3 项提交（issue #14）。5b706f1 新增 AMD FSR FG 帧类型、e4071c9 更新 ULT 文件、007f1cf 为 GUI 日志配置 UI（AppCef/Vue 的 LoggingConfigView、ApplyUiLoggingPolicy 等）。**不采纳**：三项全部落在 IntelPresentMon GUI 应用层与 SDK 枚举，本仓只用 console 采集器 exe 解析 CSV；上游最新 Release 仍为 v2.6.0（本仓内置同一版本，Intel 签名 SHA256 已登记），无新发布二进制可升级。待上游发布 v2.7.0+ 时再按既有流程替换 tools/PresentMon 二进制并更新 presentmon.json。仅推进 main 基线。\n\n【升级触发条件（2026-11-13 记录）】仅当上游出现带 `PresentMon-x.y.z-x64.exe` 资产的**正式 Release**、且内容包含 `AMD_FSR_FG`（FrameType 101，影响开启 FSR 帧生成时的应用帧归属判定）时才替换二进制。证据：仓库存在 v2.6.1 标签（95d0312），但 `releases/tags/v2.6.1` 返回 404（无 release、无签名资产），且该标签的 8 个提交不含这 3 项修正 —— 换 2.6.1 也拿不到 FSR-FG 修正。替换后须核对 Intel 签名并把新 SHA256 写入 tools/PresentMon/presentmon.json。本轮另确认：模块 18 只解析 MsBetweenPresents 列，帧类型字符串变化不破坏解析，但开 FSR FG 采集时旧版口径不可信（升级动机而非兼容缺陷）。\n\n【2026-11-20 评估 007f1cf→f50c407（issue #15）】1 提交 / 7 文件，全部为诊断日志与测试隔离：PresentMonTraceSession.cpp 为每个 provider 的 EnableTraceEx2 结果逐条记日志（此前 12 次调用共用一个 status 变量，失败被覆盖后静默）、RealtimePresentMonSession.cpp 在 Debug 级打印 tracked pid 与 ETW buffer/events lost、StartTracking/StopTracking 仅 debug 日志、TestProcess.h 让测试子进程用非生产 ETW 会话名以免顶掉已安装服务的 PMService 会话。无注册表/电源/调度/延迟参数变化，无 CSV 列语义变化（模块 18 只解析 MsBetweenPresents）；上游最新 Release 仍为 v2.6.0，升级触发条件未满足。0 项吸收，仅推进 main 基线。\n\n【2026-12-05 评估 f50c407→9f01bdf 及 Release v2.6.1（issue #16）】main 新增 9 提交（PC latency 归属修正、--qpc_time_ms 列名、presentbench、Simulation FPS 指标、watch/wait CLI、ETW/DWM flip 等）。正式 Release v2.6.1 已发布（对应 commit 95d0312），为设备匹配、service 空闲功耗与安装器补丁，仍不含 AMD_FSR_FG（FrameType 101），升级触发条件未满足；仓库内置二进制仍为 v2.6.0（见 tools/PresentMon/presentmon.json），last_synced_release 标记为 v2.6.1 表示已评估且不重复告警，main 基线推进至 9f01bdf。\n\n【2026-12-18 评估 9f01bdf→02aa098（issue #18）】main 新增 5 提交：`d10e7b8`（#751，PresentMonService 空闲释放 TelemetryCoordinator 与工作集裁剪）、`b741865`（#753，无头内核 StopReason 退出诊断、`--output` 帮助文案微调与子进程退场排空）、`2931731`（#752，Vue UI 图表滞后与 mock 遥测）、`9af46f4`（Version.props 推进 2.7.0，尚无正式 GitHub Release，最新 Release 仍为 v2.6.1）、`02aa098`（metrics.csv 将 Simulation FPS/Frame Time 显示名改为 FPS-Simulation/FrameTime-Simulation）。对模块 18 显式传 `--output` 的 console `PresentMon.exe` `MsBetweenPresents` CSV 采集契约零影响，且正式 Release v2.7.0 尚未发布（触发条件未满足）；0 项吸收，维持随仓 v2.6.0 二进制及 `last_synced_release=v2.6.1`，main 基线推进至 02aa098。"
     }
   },
   "blocked": {
@@ -153,19 +154,13 @@
     }
   },
   "retired": {
-    "XOS": {
-      "repo": "imribiy/XOS",
-      "retired_at": "2026-11-20",
-      "migrated_to": "imribiy/xos-playbook",
-      "migration_note": "作者已把项目拆分迁移：优化规则与发布物由 imribiy/xos-playbook（AME Wizard playbook + Releases）承载，另设 imribiy/xos-beta（开发者预览构建）与 imribiy/xos-toolkit（逐项应用/撤销的桌面工具）；imribiy/XOS 保留为说明与工具页，近期提交多为 README 指向新库。",
-      "reason": "因上游迁移，用户要求把 XOS 旧库移出上游看门，不再跟踪其提交；迁移后的新仓库已作为独立来源 xos-playbook 正式纳入 sources（跟踪 dev 分支，基线 0ed60c3）。本条目仅作署名与历史留档，不按 blocked 处理。",
-      "adopted_record": "已吸收的 TimerCoalescing 防合并 / PageCombining 禁用 / GPU TdrDelay（12 秒）/ DWM 滚轮即时响应 / PCIe MSI 中断模式与 Affinity Policy\\DevicePriority 清理已固化在 Modules/Registry.ps1 与 Modules/Msi.ps1；每接口 TCP 低延迟与网卡/PCI/USB 节能关闭已固化为菜单 19（Modules/Network.ps1 + Modules/Backup.Network.ps1）。来源署名保留在 README 上游采纳表。",
-      "migration_review": {
-        "reviewed_at": "2026-11-20",
-        "consistency": "不一致：imribiy/XOS 现仅 8 个 blob（README + LICENSE + 壁纸 + XOS.psd，无脚本）；imribiy/xos-playbook 36 个 blob（Configuration/custom.yml 171KB、Executables/*.ps1|bat、playbook.conf），优化规则与实现已整体迁入 playbook。",
-        "adopted_mechanisms_recheck": "五个已吸收机制在 playbook 中仍全部存在：TimerCoalescing=0（另有 DefaultTriggerCoalescingTime=0 未吸收）、DisablePageCombining=1（本仓 MMAgent 口径更严）、TdrDelay 已跟随上游由 10 改 12（本仓已同步为 12）、DWM MousewheelAnimationDurationMs=0（一致）、MSISupported=1 并配套删除 Affinity Policy\\DevicePriority（已吸收至菜单 13，删除前快照）。",
-        "candidates_pending": "候选吸收项状态（2026-11-20 更新）：①【已落地】每接口 TcpAckFrequency/TCPNoDelay（仅有线物理网卡、插电/无电池门禁、回滚删值）→ 菜单 19；②【已落地】网卡/PCI/USB 节能关闭（只改已存在 REG_DWORD、先落盘 network-backup.json、可逐值还原）→ 菜单 19；③【未吸收】PowerThrottlingOff + EnergyEstimationEnabled=0（全局关节能，桌面门禁外溢风险）；④【未吸收】任务栏悬停 250ms + SmoothScroll=0（观感类，非延迟收益）；⑤【未吸收】Segment Heap 只读检测（上游写法错位，不照抄）。dev 分支相对 main 新增的 WaitToKillServiceTimeout=2000、HiberbootEnabled=0 与 Reserved Storage 步骤未获用户批准，仅登记不吸收。"
-      }
+    "xos-playbook": {
+      "repo": "imribiy/xos-playbook",
+      "retired_at": "2026-12-18",
+      "migrated_to": "imribiy/XOS",
+      "migration_note": "作者已于 d407b96（XOS 1.1.2 Beta / Playbook V0.825: unified public repository）将 playbook 合并回主仓 imribiy/XOS 的 Source/Playbook/ 目录，并拆分为 Configuration/custom.yml 与 31 个 Configuration/xos/*.yml（!task 委派）；原独立仓 imribiy/xos-playbook 已撤下返回 404。",
+      "reason": "因上游统一回主仓并撤下旧拆分仓，看门 sources 已由 imribiy/xos-playbook 迁回 imribiy/XOS（跟踪 dev 分支，基线 907b4c8），原 imribiy/xos-playbook 仅作历史留档转入 retired。",
+      "adopted_record": "原从 xos-playbook 吸收并固化的 TimerCoalescing/PageCombining/TdrDelay(12s)/DWM 滚轮/PCIe MSI + DevicePriority 清理（菜单 1/13）、每接口 TcpAckFrequency/TCPNoDelay 与网卡/PCI/USB 节能关闭（菜单 19）、B 组安全削弱（菜单 20）及第 4 节偏好（菜单 21）均已随迁至 imribiy/XOS 持续跟踪；0ed60c3→d0e8e2e（2026-12-05，821 条）与 d0e8e2e→907b4c8（2026-12-18，864 条）复核结论见 sources.XOS.note 与 docs/reference/XOS-PLAYBOOK-INVENTORY.md。"
     }
   }
 }

@@ -64,7 +64,7 @@ jobs:
         run: |
           if [ ! -f upstream-report.md ]; then
             # 仅清单变动、上游看门没写报告时，补一个最小报告头，保证 --body-file 可用
-            printf '# 🔔 上游项目更新通知 (Upstream Updates Detected)\n\n本轮由 xos-playbook 清单核查触发。\n' > upstream-report.md
+            printf '# 🔔 上游项目更新通知 (Upstream Updates Detected)\n\n本轮由 XOS playbook 清单核查触发。\n' > upstream-report.md
           fi
           if [ "$INVENTORY_NEEDS_UPDATE" = "true" ] && [ -f xos-inventory-check.md ]; then
             printf '\n\n' >> upstream-report.md

@@ -1,15 +1,15 @@
 ﻿#Requires -Version 7.0
 <#
 .SYNOPSIS
-    核查人工清单 docs/reference/XOS-PLAYBOOK-INVENTORY.md 是否仍与上游 xos-playbook 一致（只读）。
+    核查人工清单 docs/reference/XOS-PLAYBOOK-INVENTORY.md 是否仍与上游 imribiy/XOS 一致（只读）。
 
 .DESCRIPTION
-    数据源：imribiy/xos-playbook 的 Configuration/custom.yml（默认 dev 分支）。
+    数据源：imribiy/XOS 的 Source/Playbook/Configuration/custom.yml（默认 dev 分支，含 !task 子文件展开）。
     基线：tools/xos-playbook-inventory.json（动作级 type/key/fingerprint/line 指纹）。
 
     默认行为是**纯核查**：
-      1. 取上游 head（gh api；失败回退 raw.githubusercontent，均带 UA）与 custom.yml；
-      2. 按 playbook 语法解析全部动作，算出 key 与 fingerprint；
+      1. 取上游 head（gh api；失败回退 raw.githubusercontent，均带 UA）与 custom.yml 及引用的 !task 子文件；
+      2. 按 playbook 语法展开并解析全部动作，算出 key 与 fingerprint；
       3. 与基线比对，得到 added / removed / changed（changed = 同 key 但 fingerprint 不同）；
       4. 结论写进 xos-inventory-check.md（供 issue 正文追加），并打印到 stdout；
       5. 不修改清单文档、不修改基线 JSON、不提交任何东西。
@@ -28,7 +28,7 @@
     显式人工确认后使用：写回文档区块与基线 JSON。绝不能出现在 CI 工作流里。
 
 .PARAMETER OfflinePath
-    本地 custom.yml 路径。给出时不访问网络；head 取 -HeadSha，未给出则用内容哈希（blob-xxxxxxxxxxxx）。
+    本地 custom.yml 路径。给出时不访问网络（同目录下 !task 相对路径按本地文件读取）；head 取 -HeadSha，未给出则用内容哈希（blob-xxxxxxxxxxxx）。
 
 .PARAMETER ReportPath
     核查报告路径，默认仓库根目录 xos-inventory-check.md。
@@ -42,9 +42,9 @@
 #>
 [CmdletBinding()]
 param(
-    [string]$Repo = 'imribiy/xos-playbook',
+    [string]$Repo = 'imribiy/XOS',
     [string]$Branch = 'dev',
-    [string]$ConfigPath = 'Configuration/custom.yml',
+    [string]$ConfigPath = 'Source/Playbook/Configuration/custom.yml',
     [string]$ManifestPath,
     [string]$DocumentPath,
     [string]$ReportPath,
@@ -325,11 +325,129 @@ function Get-ActionFingerprint {
     return Get-Sha256Hex -Text $builder.ToString()
 }
 
+function Get-PosixParentPath {
+    param([Parameter(Mandatory)][AllowEmptyString()][string]$Path)
+    $normalized = ($Path -replace '\\', '/').Trim('/')
+    $idx = $normalized.LastIndexOf('/')
+    if ($idx -le 0) { return '' }
+    return $normalized.Substring(0, $idx)
+}
+
+function Join-PosixPath {
+    param(
+        [AllowEmptyString()][string]$Base,
+        [Parameter(Mandatory)][string]$Child
+    )
+    $cleanChild = ($Child -replace '\\', '/').TrimStart('/')
+    if ([string]::IsNullOrWhiteSpace($Base)) { return $cleanChild }
+    return ($Base.TrimEnd('/') + '/' + $cleanChild)
+}
+
+function Get-PlaybookDerivedPath {
+    <#
+        根据 ConfigPath 推导 Configuration 目录、Playbook 根目录、playbook.conf 与 Executables 路径：
+        同时兼容新版 Source/Playbook/Configuration/custom.yml 与旧版 Configuration/custom.yml。
+    #>
+    param([Parameter(Mandatory)][string]$ConfigPath)
+    $normalizedConfig = ($ConfigPath -replace '\\', '/').TrimStart('/')
+    $configDir = Get-PosixParentPath -Path $normalizedConfig
+    $playbookRoot = Get-PosixParentPath -Path $configDir
+    return [pscustomobject]@{
+        ConfigPath     = $normalizedConfig
+        ConfigDir      = $configDir
+        PlaybookRoot   = $playbookRoot
+        ConfPath       = (Join-PosixPath -Base $playbookRoot -Child 'playbook.conf')
+        ExecutablesDir = (Join-PosixPath -Base $playbookRoot -Child 'Executables')
+    }
+}
+
+function Resolve-TaskRelativePath {
+    param([Parameter(Mandatory)][AllowEmptyString()][string]$TaskPath)
+    $trimmed = $TaskPath.Trim()
+    if ([string]::IsNullOrWhiteSpace($trimmed)) { throw '!task 缺少 path 参数' }
+    if ($trimmed -match '^[A-Za-z]:' -or $trimmed.StartsWith('/') -or $trimmed.StartsWith('\')) {
+        throw "!task 路径不允许绝对路径：$TaskPath"
+    }
+    $posix = ($trimmed -replace '\\', '/').Trim()
+    while ($posix.StartsWith('./')) { $posix = $posix.Substring(2) }
+    $segments = @($posix -split '/' | Where-Object { $_ -ne '' })
+    if ($segments.Count -eq 0) { throw "!task 路径无效：$TaskPath" }
+    foreach ($seg in $segments) {
+        if ($seg -eq '.' -or $seg -eq '..') {
+            throw "!task 路径不允许相对越界段 '$seg'：$TaskPath"
+        }
+    }
+    return ($segments -join '/')
+}
+
+function Expand-PlaybookAction {
+    <#
+        递归展开 custom.yml 中的 - !task: {path: '...'} 委派，保持执行顺序与单文件内行号，
+        并检测循环引用与越界路径。
+    #>
+    param(
+        [Parameter(Mandatory)][AllowEmptyString()][string]$Text,
+        [scriptblock]$TaskLoader,
+        [System.Collections.Generic.List[string]]$Stack = $null,
+        [System.Collections.IDictionary]$TaskCache = $null,
+        [int]$MaxDepth = 16
+    )
+    if ($null -eq $Stack) { $Stack = [System.Collections.Generic.List[string]]::new() }
+    if ($null -eq $TaskCache) { $TaskCache = [ordered]@{} }
+    $expanded = [System.Collections.Generic.List[object]]::new()
+    foreach ($action in @(ConvertFrom-CustomYml -Text $Text)) {
+        if ($action.Type -ne 'task') {
+            $expanded.Add($action)
+            continue
+        }
+        if ($null -eq $TaskLoader) {
+            throw "检测到 !task 引用，但未提供任务文件读取器（line $($action.Line)）"
+        }
+        $rawTaskPath = Get-ActionField -Action $action -Name 'path'
+        $relPath = Resolve-TaskRelativePath -TaskPath $rawTaskPath
+        if ($Stack.Count -ge $MaxDepth) {
+            throw "!task 嵌套深度超过上限（$MaxDepth）：$relPath"
+        }
+        foreach ($active in $Stack) {
+            if ($active -ieq $relPath) {
+                throw "检测到 !task 循环引用：$($Stack -join ' -> ') -> $relPath"
+            }
+        }
+        if (-not $TaskCache.Contains($relPath)) {
+            $loaded = & $TaskLoader $relPath
+            if ($null -eq $loaded -or $null -eq $loaded.Text) {
+                throw "无法读取 !task 子文件：$relPath"
+            }
+            $TaskCache[$relPath] = $loaded
+        }
+        $childText = $TaskCache[$relPath].Text
+        $Stack.Add($relPath)
+        try {
+            $children = Expand-PlaybookAction -Text $childText -TaskLoader $TaskLoader -Stack $Stack -TaskCache $TaskCache -MaxDepth $MaxDepth
+            foreach ($child in $children) { $expanded.Add($child) }
+        } finally {
+            $Stack.RemoveAt($Stack.Count - 1)
+        }
+    }
+    return $expanded
+}
+
 function Get-InventoryRecord {
-    param([Parameter(Mandatory)][AllowEmptyString()][string]$YmlText)
+    param(
+        [AllowEmptyString()][string]$YmlText = '',
+        [object[]]$Actions = $null,
+        [scriptblock]$TaskLoader = $null
+    )
+    $sourceActions = if ($PSBoundParameters.ContainsKey('Actions')) {
+        @($Actions)
+    } elseif ($null -ne $TaskLoader) {
+        @(Expand-PlaybookAction -Text $YmlText -TaskLoader $TaskLoader)
+    } else {
+        @(ConvertFrom-CustomYml -Text $YmlText)
+    }
     $records = [System.Collections.Generic.List[object]]::new()
     $seen = @{}
-    foreach ($action in (ConvertFrom-CustomYml -Text $YmlText)) {
+    foreach ($action in $sourceActions) {
         $key = Get-ActionKey -Action $action
         $baseId = (Get-Sha256Hex -Text ($action.Type + '|' + $key)).Substring(0, 16)
         $ordinal = 0
@@ -466,7 +584,7 @@ function Format-DeltaBlock {
     $lines.Add($script:StartMarker)
     $lines.Add('## 上游变动（自动维护，勿手改）')
     $lines.Add('')
-    $lines.Add("> 本节由 ``tools/check-xos-inventory.ps1 -Apply`` 在人工确认后刷新：对比 ``tools/xos-playbook-inventory.json`` 基线与上游 ``$Branch`` 当前 ``$ConfigPath``。CI 只核查、不写文件；人工结论请写在区块之外的章节。")
+    $lines.Add("> 本节由 ``tools/check-xos-inventory.ps1 -Apply`` 在人工确认后刷新：对比 ``tools/xos-playbook-inventory.json`` 基线与上游 ``$Branch`` 当前 ``$ConfigPath``（含 ``!task`` 子文件展开）。CI 只核查、不写文件；人工结论请写在区块之外的章节。")
     $lines.Add('')
     $lines.Add('| 项目 | 值 |')
     $lines.Add('| --- | --- |')
@@ -592,6 +710,39 @@ function Get-RawFileText {
     }
 }
 
+function Get-RemoteFilePayload {
+    param(
+        [Parameter(Mandatory)][string]$Repo,
+        [Parameter(Mandatory)][string]$Branch,
+        [AllowEmptyString()][string]$Ref,
+        [Parameter(Mandatory)][string]$Path
+    )
+    $bytes = $null
+    if ($Ref -match '^[0-9a-fA-F]{40}$') {
+        $bytes = Get-GitHubFileContent -Repo $Repo -Path $Path -Ref $Ref
+        if ($null -eq $bytes) {
+            Write-Warning "gh api 取 $Path@$Ref 失败，回退 raw.githubusercontent"
+        }
+    }
+    if ($null -eq $bytes) {
+        $rawRef = if ($Ref -match '^[0-9a-fA-F]{40}$') { $Ref } else { $Branch }
+        $text = Get-RawFileText -Repo $Repo -Branch $rawRef -Path $Path
+        if ($null -eq $text) {
+            throw "无法获取上游 $Repo/$rawRef/$Path（gh api 与 raw 均失败）"
+        }
+        $cleanText = $text.TrimStart([char]0xFEFF)
+        return [pscustomobject]@{
+            Text  = $cleanText
+            Bytes = [System.Text.Encoding]::UTF8.GetBytes($cleanText)
+        }
+    }
+    $clean = [System.Text.Encoding]::UTF8.GetString($bytes).TrimStart([char]0xFEFF)
+    return [pscustomobject]@{
+        Text  = $clean
+        Bytes = $bytes
+    }
+}
+
 function Get-UpstreamConfig {
     param(
         [Parameter(Mandatory)][string]$Repo,
@@ -603,60 +754,73 @@ function Get-UpstreamConfig {
     if (-not [string]::IsNullOrWhiteSpace($OfflinePath)) {
         # 离线：绝不触网，也不调用 gh（Pester 依赖这条保证）
         if (-not (Test-Path -LiteralPath $OfflinePath -PathType Leaf)) { throw "离线清单文件不存在：$OfflinePath" }
-        $text = [System.IO.File]::ReadAllText($OfflinePath, [System.Text.Encoding]::UTF8).TrimStart([char]0xFEFF)
+        $bytes = [System.IO.File]::ReadAllBytes($OfflinePath)
+        $offset = if ($bytes.Length -ge 3 -and $bytes[0] -eq 0xEF -and $bytes[1] -eq 0xBB -and $bytes[2] -eq 0xBF) { 3 } else { 0 }
+        $text = [System.Text.Encoding]::UTF8.GetString($bytes, $offset, $bytes.Length - $offset)
         $head = if (-not [string]::IsNullOrWhiteSpace($HeadSha)) { $HeadSha } else { 'blob-' + (Get-Sha256Hex -Text $text).Substring(0, 12) }
         return [pscustomobject]@{ Text = $text; Bytes = [System.Text.Encoding]::UTF8.GetBytes($text); Head = $head; Origin = 'offline' }
     }
 
     $head = if (-not [string]::IsNullOrWhiteSpace($HeadSha)) { $HeadSha } else { Get-GitHubBranchHead -Repo $Repo -Branch $Branch }
-    $bytes = $null
-    if (-not [string]::IsNullOrWhiteSpace($head)) {
-        $bytes = Get-GitHubFileContent -Repo $Repo -Path $ConfigPath -Ref $head
-        if ($null -eq $bytes) {
-            Write-Warning "gh api 取 $ConfigPath@$head 失败，回退 raw.githubusercontent"
-            $head = ''
-        }
+    $payload = Get-RemoteFilePayload -Repo $Repo -Branch $Branch -Ref $head -Path $ConfigPath
+    if ([string]::IsNullOrWhiteSpace($head)) {
+        $head = 'blob-' + (Get-BytesSha256Hex -Bytes $payload.Bytes).Substring(0, 12)
     }
-    if ($null -eq $bytes) {
-        $text = Get-RawFileText -Repo $Repo -Branch $Branch -Path $ConfigPath
-        if ([string]::IsNullOrWhiteSpace($text)) { throw "无法获取上游 $Repo/$Branch/$ConfigPath（gh api 与 raw 均失败）" }
-        $text = $text.TrimStart([char]0xFEFF)
-        $bytes = [System.Text.Encoding]::UTF8.GetBytes($text)
-        $head = 'blob-' + (Get-BytesSha256Hex -Bytes $bytes).Substring(0, 12)
-    } else {
-        $text = [System.Text.Encoding]::UTF8.GetString($bytes).TrimStart([char]0xFEFF)
-    }
-    return [pscustomobject]@{ Text = $text; Bytes = $bytes; Head = $head; Origin = 'remote' }
+    return [pscustomobject]@{ Text = $payload.Text; Bytes = $payload.Bytes; Head = $head; Origin = 'remote' }
 }
 
 function Get-UpstreamFileHash {
     <#
-        基线 file_hashes：custom.yml + playbook.conf + Executables/*（仅文件，跳过目录项）。
-        只在 -Apply 且未 -SkipFileHash 时执行：30 次 gh api，人工刷新时跑一次足够。
+        基线 file_hashes：custom.yml + 展开的 !task 子文件 + playbook.conf + Executables/*（仅文件，跳过目录项）。
+        只在 -Apply 且未 -SkipFileHash 时执行。
     #>
     param(
         [Parameter(Mandatory)][string]$Repo,
         [Parameter(Mandatory)][string]$Ref,
         [Parameter(Mandatory)][string]$ConfigPath,
         [Parameter(Mandatory)][byte[]]$ConfigBytes,
-        [hashtable]$Existing = @{}
+        [System.Collections.IDictionary]$TaskFiles = @{},
+        [System.Collections.IDictionary]$Existing = @{}
     )
+    $derived = Get-PlaybookDerivedPath -ConfigPath $ConfigPath
     $hashes = [ordered]@{}
     $hashes[$ConfigPath] = Get-BytesSha256Hex -Bytes $ConfigBytes
 
-    $confPath = 'playbook.conf'
-    $confBytes = Get-GitHubFileContent -Repo $Repo -Path $confPath -Ref $Ref
-    if ($null -ne $confBytes) { $hashes[$confPath] = Get-BytesSha256Hex -Bytes $confBytes }
-
-    $listing = & gh api "repos/$Repo/contents/Executables?ref=$Ref" --jq '.[] | select(.type=="file") | .path' 2>$null
-    if ($LASTEXITCODE -eq 0 -and $null -ne $listing) {
-        foreach ($path in @($listing | Where-Object { -not [string]::IsNullOrWhiteSpace($_) })) {
-            $fileBytes = Get-GitHubFileContent -Repo $Repo -Path ([string]$path).Trim() -Ref $Ref
-            if ($null -ne $fileBytes) { $hashes[([string]$path).Trim()] = Get-BytesSha256Hex -Bytes $fileBytes }
-        }
+    foreach ($taskPath in @($TaskFiles.Keys | Sort-Object)) {
+        $hashes[$taskPath] = Get-BytesSha256Hex -Bytes ([byte[]]$TaskFiles[$taskPath])
     }
-    foreach ($name in @($Existing.Keys)) {
-        if (-not $hashes.Contains($name)) { $hashes[$name] = [string]$Existing[$name] }
+
+    $confPath = $derived.ConfPath
+    $confBytes = Get-GitHubFileContent -Repo $Repo -Path $confPath -Ref $Ref
+    if ($null -ne $confBytes) {
+        $hashes[$confPath] = Get-BytesSha256Hex -Bytes $confBytes
+    } elseif ($Existing.Contains($confPath)) {
+        $hashes[$confPath] = [string]$Existing[$confPath]
+    }
+
+    $execDir = $derived.ExecutablesDir
+    $encodedExecDir = (($execDir -split '/') | ForEach-Object { [Uri]::EscapeDataString($_) }) -join '/'
+    $listingRaw = & gh api "repos/$Repo/contents/${encodedExecDir}?ref=$Ref" 2>$null
+    $listingOk = ($LASTEXITCODE -eq 0 -and -not [string]::IsNullOrWhiteSpace(($listingRaw -join '')))
+    if ($listingOk) {
+        $items = @($listingRaw -join "`n" | ConvertFrom-Json)
+        foreach ($item in $items) {
+            if ($item.type -ne 'file' -or [string]::IsNullOrWhiteSpace([string]$item.path)) { continue }
+            $itemPath = ([string]$item.path).Trim()
+            $fileBytes = Get-GitHubFileContent -Repo $Repo -Path $itemPath -Ref $Ref
+            if ($null -ne $fileBytes) {
+                $hashes[$itemPath] = Get-BytesSha256Hex -Bytes $fileBytes
+            } elseif ($Existing.Contains($itemPath)) {
+                $hashes[$itemPath] = [string]$Existing[$itemPath]
+            }
+        }
+    } else {
+        $execPrefix = $execDir.TrimEnd('/') + '/'
+        foreach ($name in @($Existing.Keys)) {
+            if ($name.StartsWith($execPrefix, [StringComparison]::OrdinalIgnoreCase) -and -not $hashes.Contains($name)) {
+                $hashes[$name] = [string]$Existing[$name]
+            }
+        }
     }
     return $hashes
 }
@@ -728,8 +892,52 @@ function Test-XosInventory {
         [switch]$SkipFileHash
     )
     $upstream = Get-UpstreamConfig -Repo $Repo -Branch $Branch -ConfigPath $ConfigPath -OfflinePath $OfflinePath -HeadSha $HeadSha
-    $records = @(Get-InventoryRecord -YmlText $upstream.Text)
+    $derived = Get-PlaybookDerivedPath -ConfigPath $ConfigPath
+    $taskCache = [ordered]@{}
+    $taskLoader = if ($upstream.Origin -eq 'offline') {
+        $offlineBaseFull = [System.IO.Path]::GetFullPath((Split-Path -Parent (Resolve-Path -LiteralPath $OfflinePath).Path))
+        $offlinePrefix = $offlineBaseFull.TrimEnd([IO.Path]::DirectorySeparatorChar, [IO.Path]::AltDirectorySeparatorChar) + [IO.Path]::DirectorySeparatorChar
+        $offlineConfigDir = $derived.ConfigDir
+        {
+            param([string]$rel)
+            $subFull = [System.IO.Path]::GetFullPath((Join-Path $offlineBaseFull ($rel -replace '/', [IO.Path]::DirectorySeparatorChar)))
+            if (-not $subFull.StartsWith($offlinePrefix, [StringComparison]::OrdinalIgnoreCase)) {
+                throw "离线任务路径越界：$rel"
+            }
+            if (-not (Test-Path -LiteralPath $subFull -PathType Leaf)) {
+                throw "离线任务文件不存在：$subFull"
+            }
+            $subBytes = [System.IO.File]::ReadAllBytes($subFull)
+            $offset = if ($subBytes.Length -ge 3 -and $subBytes[0] -eq 0xEF -and $subBytes[1] -eq 0xBB -and $subBytes[2] -eq 0xBF) { 3 } else { 0 }
+            $subText = [System.Text.Encoding]::UTF8.GetString($subBytes, $offset, $subBytes.Length - $offset)
+            return [pscustomobject]@{
+                RepoPath = (Join-PosixPath -Base $offlineConfigDir -Child $rel)
+                Text     = $subText
+                Bytes    = [System.Text.Encoding]::UTF8.GetBytes($subText)
+            }
+        }.GetNewClosure()
+    } else {
+        $remoteConfigDir = $derived.ConfigDir
+        {
+            param([string]$rel)
+            $repoSubPath = Join-PosixPath -Base $remoteConfigDir -Child $rel
+            $payload = Get-RemoteFilePayload -Repo $Repo -Branch $Branch -Ref $upstream.Head -Path $repoSubPath
+            return [pscustomobject]@{
+                RepoPath = $repoSubPath
+                Text     = $payload.Text
+                Bytes    = $payload.Bytes
+            }
+        }.GetNewClosure()
+    }
+
+    $expandedActions = @(Expand-PlaybookAction -Text $upstream.Text -TaskLoader $taskLoader -TaskCache $taskCache)
+    $records = @(Get-InventoryRecord -Actions $expandedActions)
     if ($records.Count -eq 0) { throw "上游 $ConfigPath 未解析出任何动作，疑似格式变更：拒绝给出核查结论" }
+
+    $loadedTaskFiles = [ordered]@{}
+    foreach ($entry in $taskCache.Values) {
+        $loadedTaskFiles[[string]$entry.RepoPath] = [byte[]]$entry.Bytes
+    }
 
     $manifestExists = Test-Path -LiteralPath $ManifestPath -PathType Leaf
     if ($manifestExists) {
@@ -804,11 +1012,14 @@ function Test-XosInventory {
         }
         $fileHashes = $existingHashes
         if (-not $SkipFileHash -and $upstream.Origin -eq 'remote') {
-            $fileHashes = Get-UpstreamFileHash -Repo $Repo -Ref $upstream.Head -ConfigPath $ConfigPath -ConfigBytes $upstream.Bytes -Existing $existingHashes
+            $fileHashes = Get-UpstreamFileHash -Repo $Repo -Ref $upstream.Head -ConfigPath $ConfigPath -ConfigBytes $upstream.Bytes -TaskFiles $loadedTaskFiles -Existing $existingHashes
         } elseif ($null -ne $upstream.Bytes) {
-            $fileHashes = @{}
+            $fileHashes = [ordered]@{}
             foreach ($name in @($existingHashes.Keys)) { $fileHashes[$name] = $existingHashes[$name] }
             $fileHashes[$ConfigPath] = Get-BytesSha256Hex -Bytes $upstream.Bytes
+            foreach ($taskPath in @($loadedTaskFiles.Keys)) {
+                $fileHashes[$taskPath] = Get-BytesSha256Hex -Bytes $loadedTaskFiles[$taskPath]
+            }
         }
 
         $manifestObject = [ordered]@{
@@ -867,7 +1078,7 @@ function Format-CheckReport {
     $head = Get-ShortHash $Result.Head
     $reviewed = Get-ShortHash $Result.ReviewedHead
     $lines = [System.Collections.Generic.List[string]]::new()
-    $lines.Add('### 🧾 xos-playbook 清单核查')
+    $lines.Add('### 🧾 XOS playbook 清单核查')
     $lines.Add('')
     if ($Result.ChangeCount -gt 0) {
         $lines.Add("清单核查：⚠️ 需要更新（新增 $($Result.Added) / 删除 $($Result.Removed) / 变更 $($Result.Changed)，基准 $reviewed → $head）")
@@ -881,7 +1092,7 @@ function Format-CheckReport {
     if ($Result.ChangeCount -gt 0) {
         $lines.Add('- 本步骤只读：未修改文档与基线。确认后人工执行 `pwsh tools/check-xos-inventory.ps1 -Apply` 刷新文档区块与基线')
     } elseif ($Result.Head -ne $Result.ReviewedHead) {
-        $lines.Add('- 结论：head 已前移，但 808 条动作的类型与指纹与基线逐条一致，无需改文档')
+        $lines.Add("- 结论：head 已前移，但 $($Result.ActionCount) 条动作的类型与指纹与基线逐条一致，无需改文档")
     } else {
         $lines.Add('- 结论：上游 head 与人工审阅 head 相同，无需任何动作')
     }
@@ -935,7 +1146,7 @@ function Format-CheckReportForError {
         [string]$ReviewedHead = ''
     )
     $lines = [System.Collections.Generic.List[string]]::new()
-    $lines.Add('### 🧾 xos-playbook 清单核查')
+    $lines.Add('### 🧾 XOS playbook 清单核查')
     $lines.Add('')
     $lines.Add("清单核查：❌ 核查失败（$Message）")
     $lines.Add('')

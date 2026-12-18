@@ -35,13 +35,16 @@ def get_headers():
     return headers
 
 
-def api_get(url):
+def api_get_with_status(url):
     headers = get_headers()
     if "Authorization" in headers:
         req = urllib.request.Request(url, headers=headers)
         try:
             with urllib.request.urlopen(req, timeout=API_TIMEOUT_SECONDS) as resp:
-                return json.loads(resp.read().decode("utf-8"))
+                return json.loads(resp.read().decode("utf-8")), getattr(resp, "status", 200)
+        except urllib.error.HTTPError as e:
+            if e.code == 404:
+                return None, 404
         except Exception:
             pass
 
@@ -49,10 +52,18 @@ def api_get(url):
         endpoint = url.replace("https://api.github.com/", "")
         res = subprocess.run(["gh", "api", endpoint], capture_output=True, text=True, timeout=API_TIMEOUT_SECONDS)
         if res.returncode == 0:
-            return json.loads(res.stdout)
+            return json.loads(res.stdout), 200
+        combined = f"{res.stdout}\n{res.stderr}"
+        if "HTTP 404" in combined or '"status":"404"' in combined or '"status": "404"' in combined:
+            return None, 404
     except (subprocess.TimeoutExpired, OSError, ValueError, json.JSONDecodeError):
         pass
-    return None
+    return None, 0
+
+
+def api_get(url):
+    data, _ = api_get_with_status(url)
+    return data
 
 
 def api_get_all(url, page_size=PAGE_SIZE):
@@ -121,8 +132,13 @@ def check_source(name, cfg):
 
     remote = api_get_all(f"https://api.github.com/repos/{repo}/branches")
     if remote is None:
-        # API 不可达（限流/网络抖动）时不得把分支误判为"已消失"，跳过本轮分支比对
-        notes.append("GitHub API 不可达，本轮跳过分支比对与 Release 检查")
+        _, repo_status = api_get_with_status(f"https://api.github.com/repos/{repo}")
+        if repo_status == 404:
+            updates.append({"type": "repo-missing", "branch": "-", "base": ", ".join(branches),
+                            "commits": [], "detail": f"上游仓库 {repo} 返回 404（可能已迁移或删除）"})
+        else:
+            # API 不可达（限流/网络抖动）时不得把分支误判为"已消失"，跳过本轮分支比对
+            notes.append("GitHub API 不可达，本轮跳过分支比对与 Release 检查")
         return updates, notes
     remote_map = {b.get("name", ""): (b.get("commit", {}) or {}).get("sha", "") for b in remote if isinstance(b, dict)}
 
@@ -174,6 +190,7 @@ TYPE_LABELS = {
     "branch-update": "分支更新",
     "branch-new": "新分支",
     "branch-missing": "分支消失",
+    "repo-missing": "仓库失联(404)",
     "release": "新 Release",
 }
 
