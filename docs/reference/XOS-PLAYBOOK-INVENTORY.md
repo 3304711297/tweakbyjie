@@ -6,145 +6,24 @@
 - **性质**：只读审计。未修改任何仓库、未 comment/close、未 push
 - **日期**：2026-11-20
 
-> **文件性质与维护方式**：第 0–5 节是**人工审查结论**，只在人复核后手工修改；顶部「上游变动」区块由 `tools/check-xos-inventory.ps1 -Apply`（人工显式执行）写入，CI 的 upstream-watch 只跑同一脚本的**只读核查**并把结论贴到 issue，**不改文档、不改基线、不提交**。动作级指纹基线见 `tools/xos-playbook-inventory.json`（当前复核基线 `imribiy/XOS` `dev @907b4c8`，864 条；2026-11-20 初版全量审计 `0ed60c3` 共 808 条，2026-12-05 复核 `d0e8e2e` 共 821 条，2026-12-18 随上游合并回主仓迁至 `imribiy/XOS` 并复核至 `907b4c8`）。
+> **文件性质与维护方式**：第 0–5 节是**人工审查结论**，只在人复核后手工修改；顶部「上游变动」区块由 `tools/check-xos-inventory.ps1 -Apply`（人工显式执行）写入，CI 的 upstream-watch 只跑同一脚本的**只读核查**并把结论贴到 issue，**不改文档、不改基线、不提交**。动作级指纹基线见 `tools/xos-playbook-inventory.json`（当前复核基线 `imribiy/XOS` `main @06c3d10`，864 条；2026-11-20 初版全量审计 `0ed60c3` 共 808 条，2026-12-05 复核 `d0e8e2e` 共 821 条，2026-12-18 随上游合并回主仓迁至 `imribiy/XOS` 并复核至 `907b4c8`，2026-12-21 随上游合入 `main` 并删除 `dev` 分支复核至 `main @06c3d10` / Release `v1.1.10` / Playbook `V0.830`）。
 
 > 行号口径：`custom.yml:行号` 指动作**起始行**；多行块（`!powerShell`/`!cmd` 的 `command: >-`）内引用的具体语句可能相差数行，按值名/命令名检索为准。
 
 <!-- XOS-INVENTORY:DELTA:START -->
 ## 上游变动（自动维护，勿手改）
 
-> 本节由 `tools/check-xos-inventory.ps1 -Apply` 在人工确认后刷新：对比 `tools/xos-playbook-inventory.json` 基线与上游 `dev` 当前 `Source/Playbook/Configuration/custom.yml`（含 `!task` 子文件展开）。CI 只核查、不写文件；人工结论请写在区块之外的章节。
+> 本节由 `tools/check-xos-inventory.ps1 -Apply` 在人工确认后刷新：对比 `tools/xos-playbook-inventory.json` 基线与上游 `main` 当前 `Source/Playbook/Configuration/custom.yml`（含 `!task` 子文件展开）。CI 只核查、不写文件；人工结论请写在区块之外的章节。
 
 | 项目 | 值 |
 | --- | --- |
-| 基准 head（人工审阅） | `907b4c8642eb`（2026-12-18） |
-| 本次 head | `907b4c8642eb` |
-| 检测时间 | `2026-12-18T05:35:03Z` |
+| 基准 head（人工审阅） | `06c3d100c3d8`（2026-12-21） |
+| 本次 head | `06c3d100c3d8` |
+| 检测时间 | `2026-12-21T12:42:11Z` |
 | 动作总数 | 864 |
-| 新增 / 删除 / 变更 | 72 / 29 / 5 |
+| 新增 / 删除 / 变更 | 0 / 0 / 0 |
 
-**结论**：检测到 **106** 项动作级变动，新增与变更项均需人工复核后再决定是否吸收。
-
-### 新增（待复核）72 项
-
-| 类型 | key | 行号 |
-| --- | --- | --- |
-| `powerShell` | .\RemoveAppx.ps1 -Group ai | 108 |
-| `powerShell` | .\RemoveAppx.ps1 -Group base | 6 |
-| `powerShell` | .\RemoveAppx.ps1 -Group edge | 129 |
-| `powerShell` | .\RemoveAppx.ps1 -Group media-codecs | 13 |
-| `powerShell` | .\RemoveAppx.ps1 -Group media-codecs-ti | 21 |
-| `powerShell` | .\RemoveAppx.ps1 -Group onedrive | 166 |
-| `powerShell` | .\RemoveAppx.ps1 -Group phone-link | 66 |
-| `powerShell` | .\RemoveAppx.ps1 -Group photos | 173 |
-| `powerShell` | .\RemoveAppx.ps1 -Group productivity | 51 |
-| `powerShell` | .\RemoveAppx.ps1 -Group productivity-ti | 59 |
-| `powerShell` | .\RemoveAppx.ps1 -Group teams | 137 |
-| `powerShell` | .\RemoveAppx.ps1 -Group utilities | 28 |
-| `powerShell` | .\RemoveAppx.ps1 -Group wsl | 82 |
-| `powerShell` | .\RemoveAppx.ps1 -Group xbox | 230 |
-| `powerShell` | $pending = @(); $dirs = @( ($env:ProgramFiles + '\WindowsApps\Microsoft.HEVCVideoExtension*') ); foreach ($pattern in $d | 72 |
-| `powerShell` | $pending = @(); $dirs = @( ($env:ProgramFiles + '\WindowsApps\Microsoft.MicrosoftSolitaireCollection*'), ($env:ProgramFi | 27 |
-| `powerShell` | $pending = @(); $dirs = @( ($env:ProgramFiles + '\WindowsApps\Microsoft.WindowsTerminal*') ); foreach ($pattern in $dirs | 50 |
-| `powerShell` | $ram = (Get-CimInstance -ClassName Win32_ComputerSystem -ErrorAction SilentlyContinue).TotalPhysicalMemory; if ($ram -an | 8 |
-| `powerShell` | $s = 'sc.exe stop MDCoreSvc; sc.exe stop WinDefend; sc.exe stop WdNisSvc; Start-Sleep -Seconds 5;' + 'foreach ($n in @(' | 129 |
-| `powerShell` | $sessions = @( 'Circular Kernel Context Logger', 'CloudExperienceHostOOBE', 'Diaglog', 'Diagtrack-Listener', 'FaceTel',  | 27 |
-| `powerShell` | $targets = New-Object System.Collections.Generic.List[string]; $def = [Environment]::ExpandEnvironmentVariables((Get-Ite | 109 |
-| `powerShell` | foreach ($name in @('MDCoreSvc','Sense','WinDefend','WdFilter','WdBoot','WdNisDrv','WdNisSvc','SecurityHealthService','w | 117 |
-| `powerShell` | foreach ($name in @('MDCoreSvc','WinDefend','WdFilter','WdBoot','WdNisDrv','WdNisSvc')) { if ($null -eq (Get-ItemPropert | 8 |
-| `powerShell` | if (Test-Path -LiteralPath 'HKCU:\Software\Classes\.cab') { Remove-Item -LiteralPath 'HKCU:\Software\Classes\.cab' -Recu | 322 |
-| `registryKey` | HKCR\.cab\OpenWithProgids | 321 |
-| `registryValue` | hkcr\.cab\| | 320 |
-| `registryValue` | hkcr\ms-gamebar\shell\open\command\| | 28 |
-| `registryValue` | hkcr\ms-gamebar\| | 26 |
-| `registryValue` | hkcr\ms-gamebar\|url protocol | 27 |
-| `registryValue` | hkcr\xos.cabinstaller\application\|applicationdescription | 311 |
-| `registryValue` | hkcr\xos.cabinstaller\application\|applicationicon | 312 |
-| `registryValue` | hkcr\xos.cabinstaller\application\|applicationname | 310 |
-| `registryValue` | hkcr\xos.cabinstaller\defaulticon\| | 309 |
-| `registryValue` | hkcr\xos.cabinstaller\shell\explore_cab\command\| | 318 |
-| `registryValue` | hkcr\xos.cabinstaller\shell\explore_cab\command\|delegateexecute | 319 |
-| `registryValue` | hkcr\xos.cabinstaller\shell\explore_cab\| | 317 |
-| `registryValue` | hkcr\xos.cabinstaller\shell\open\command\| | 316 |
-| `registryValue` | hkcr\xos.cabinstaller\shell\open\| | 314 |
-| `registryValue` | hkcr\xos.cabinstaller\shell\open\|hasluashield | 315 |
-| `registryValue` | hkcr\xos.cabinstaller\shell\| | 313 |
-| `registryValue` | hkcr\xos.cabinstaller\| | 308 |
-| `registryValue` | hkcu\software\microsoft\multimedia\audio\|userduckingpreference | 40 |
-| `registryValue` | hklm\software\microsoft\windows nt\currentversion\image file execution options\bcilauncher.exe\|debugger | 107 |
-| `registryValue` | hklm\software\microsoft\windows nt\currentversion\image file execution options\bgaupsell.exe\|debugger | 106 |
-| `registryValue` | hklm\software\microsoft\windows nt\currentversion\image file execution options\bingchatinstaller.exe\|debugger | 105 |
-| `registryValue` | hklm\software\microsoft\windows nt\currentversion\image file execution options\featureloader.exe\|debugger | 108 |
-| `registryValue` | hklm\software\microsoft\windows nt\currentversion\schedule\maintenance\|maintenancedisabled | 28 |
-| `registryValue` | hklm\software\microsoft\windows\currentversion\diagnostics\diagtrack\eventtranscriptkey\|enableeventtranscript | 21 |
-| `registryValue` | hklm\software\microsoft\windows\currentversion\policies\system\|enablelinkedconnections | 37 |
-| `registryValue` | hklm\software\microsoft\windowsupdate\orchestrator\uscheduler_oobe\|blockedoobeupdaters | 9 |
-| `registryValue` | hklm\software\microsoft\windowsupdate\ux\settings\|hidemctlink | 75 |
-| `registryValue` | hklm\software\policies\microsoft\windows\appcompat\|aitenable | 93 |
-| `registryValue` | hklm\software\policies\microsoft\windows\appcompat\|disablepca | 95 |
-| `registryValue` | hklm\software\policies\microsoft\windows\datacollection\|disablediagnosticdataviewer | 20 |
-| `registryValue` | hklm\software\policies\microsoft\windows\datacollection\|limitdiagnosticlogcollection | 19 |
-| `registryValue` | hklm\software\policies\microsoft\windows\datacollection\|limitdumpcollection | 18 |
-| `registryValue` | hklm\software\policies\microsoft\windows\deviceinstall\settings\|disablesendgenericdrivernotfoundtower | 22 |
-| `registryValue` | hklm\software\policies\microsoft\windows\deviceinstall\settings\|disablesendrequestadditionalsoftwaretower | 23 |
-| `registryValue` | hklm\software\policies\microsoft\windows\explorer\|disablegraphrecentitems | 25 |
-| `registryValue` | hklm\software\policies\microsoft\windows\storagehealth\|allowdiskhealthmodelupdates | 27 |
-| `registryValue` | hklm\software\policies\microsoft\windows\storagesense\|allowstoragesenseglobal | 26 |
-| `registryValue` | hklm\software\policies\microsoft\windows\task scheduler\maintenance\|wakeup | 29 |
-| `registryValue` | hklm\software\policies\microsoft\windows\wdi\{9c5a40da-b965-4fc3-8781-88dd50a6299d}\|scenarioexecutionenabled | 24 |
-| `registryValue` | hklm\software\policies\microsoft\windows\windowsupdate\au\|noauasdefaultshutdownoption | 70 |
-| `registryValue` | hklm\software\policies\microsoft\windowsmediaplayer\|disableautoupdate | 76 |
-| `registryValue` | hklm\system\currentcontrolset\control\safeboot\minimal\msiserver\| | 38 |
-| `registryValue` | hklm\system\currentcontrolset\control\safeboot\network\msiserver\| | 39 |
-| `registryValue` | hklm\system\currentcontrolset\control\session manager\|disablewpbtexecution | 36 |
-| `registryValue` | hklm\system\setup\upgradenotification\|upgradeavailable | 74 |
-| `run` | bcdedit.exe\|/set {current} description "XOS-Playbook-V0.829" | 36 |
-| `writeStatus` | Installing XOS | 3 |
-| `writeStatus` | Optimizing Event Autologgers | 26 |
-
-### 删除（待复核）29 项
-
-| 类型 | key | 原行号 |
-| --- | --- | --- |
-| `powerShell` | .\RemoveAppx.ps1 -Names @( 'asimov', 'assembly.net', 'ceip', 'clipchamp', 'clouddesktop', 'desktopimgdownldr', 'enterpri | 1021 |
-| `powerShell` | .\RemoveAppx.ps1 -Names @( 'copilotpwa', 'microsoft.copilot' ) | 1169 |
-| `powerShell` | .\RemoveAppx.ps1 -Names @( 'microsoft.heifimageextension', 'microsoft.vp9videoextensions', 'microsoft.webpimageextension | 1108 |
-| `powerShell` | .\RemoveAppx.ps1 -Names @( 'microsoft.microsoftedge', 'microsoft.microsoftedgedevtoolsclient', 'microsoft.edge.gameassis | 1194 |
-| `powerShell` | .\RemoveAppx.ps1 -Names @( 'microsoft.xboxapp', 'microsoft.gamingtapp', 'microsoft.xbox.tcui', 'microsoft.xboxgamecallab | 1306 |
-| `powerShell` | .\RemoveAppx.ps1 -Names @( 'msteams', 'MicrosoftTeams' ) | 1207 |
-| `powerShell` | .\RemoveAppx.ps1 -Names @('microsoft.windows.photos') | 1248 |
-| `powerShell` | .\RemoveAppx.ps1 -Names @('microsoftcorporationii.windowssubsystemforlinux') | 1142 |
-| `powerShell` | .\RemoveAppx.ps1 -Names @('onedrive') | 1240 |
-| `powerShell` | $pending = @(); $dirs = @( ($env:ProgramFiles + '\WindowsApps\Microsoft.HEVCVideoExtension*'), ($env:ProgramFiles + '\Wi | 1592 |
-| `powerShell` | $s = 'sc.exe stop MDCoreSvc; sc.exe stop WinDefend; sc.exe stop WdNisSvc; Start-Sleep -Seconds 5;' + 'reg add HKLM\SYSTE | 221 |
-| `powerShell` | foreach ($name in @('MDCoreSvc','Sense')) { if ($null -eq (Get-ItemProperty -LiteralPath ('HKLM:\SYSTEM\CurrentControlSe | 202 |
-| `powerShell` | foreach ($name in @('MDCoreSvc')) { if ($null -eq (Get-ItemProperty -LiteralPath ('HKLM:\SYSTEM\CurrentControlSet\Servic | 86 |
-| `run` | bcdedit.exe\|/set {current} description "XOS-Playbook-V0.822" | 849 |
-| `run` | XSudo.exe\|--TrustedInstaller --NoLogo reg.exe add "HKLM\SYSTEM\CurrentControlSet\Services\SecurityHealthService" /v Start /t REG_DWORD /d 4 /f | 135 |
-| `run` | XSudo.exe\|--TrustedInstaller --NoLogo reg.exe add "HKLM\SYSTEM\CurrentControlSet\Services\SecurityHealthService" /v Start /t REG_DWORD /d 4 /f | 217 |
-| `run` | XSudo.exe\|--TrustedInstaller --NoLogo reg.exe add "HKLM\SYSTEM\CurrentControlSet\Services\WdBoot" /v Start /t REG_DWORD /d 4 /f | 98 |
-| `run` | XSudo.exe\|--TrustedInstaller --NoLogo reg.exe add "HKLM\SYSTEM\CurrentControlSet\Services\WdBoot" /v Start /t REG_DWORD /d 4 /f | 214 |
-| `run` | XSudo.exe\|--TrustedInstaller --NoLogo reg.exe add "HKLM\SYSTEM\CurrentControlSet\Services\WdFilter" /v Start /t REG_DWORD /d 4 /f | 97 |
-| `run` | XSudo.exe\|--TrustedInstaller --NoLogo reg.exe add "HKLM\SYSTEM\CurrentControlSet\Services\WdFilter" /v Start /t REG_DWORD /d 4 /f | 213 |
-| `run` | XSudo.exe\|--TrustedInstaller --NoLogo reg.exe add "HKLM\SYSTEM\CurrentControlSet\Services\WdNisDrv" /v Start /t REG_DWORD /d 4 /f | 99 |
-| `run` | XSudo.exe\|--TrustedInstaller --NoLogo reg.exe add "HKLM\SYSTEM\CurrentControlSet\Services\WdNisDrv" /v Start /t REG_DWORD /d 4 /f | 215 |
-| `run` | XSudo.exe\|--TrustedInstaller --NoLogo reg.exe add "HKLM\SYSTEM\CurrentControlSet\Services\WdNisSvc" /v Start /t REG_DWORD /d 4 /f | 100 |
-| `run` | XSudo.exe\|--TrustedInstaller --NoLogo reg.exe add "HKLM\SYSTEM\CurrentControlSet\Services\WdNisSvc" /v Start /t REG_DWORD /d 4 /f | 216 |
-| `run` | XSudo.exe\|--TrustedInstaller --NoLogo reg.exe add "HKLM\SYSTEM\CurrentControlSet\Services\WinDefend" /v Start /t REG_DWORD /d 4 /f | 96 |
-| `run` | XSudo.exe\|--TrustedInstaller --NoLogo reg.exe add "HKLM\SYSTEM\CurrentControlSet\Services\WinDefend" /v Start /t REG_DWORD /d 4 /f | 212 |
-| `run` | XSudo.exe\|--TrustedInstaller --NoLogo reg.exe add "HKLM\SYSTEM\CurrentControlSet\Services\wscsvc" /v Start /t REG_DWORD /d 4 /f | 134 |
-| `run` | XSudo.exe\|--TrustedInstaller --NoLogo reg.exe add "HKLM\SYSTEM\CurrentControlSet\Services\wscsvc" /v Start /t REG_DWORD /d 4 /f | 218 |
-| `writeStatus` | Installing XOS Toolkit | 956 |
-
-### 变更（待复核）5 项
-
-| 类型 | key | 行号 | 原行号 | 旧指纹 | 新指纹 |
-| --- | --- | --- | --- | --- | --- |
-| `powerShell` | .\WidgetsPolicy.ps1 | 71 | 533 | `16a3002fb498` | `faa8e1fe0bbe` |
-| `powerShell` | $profileDir = [Environment]::ExpandEnvironmentVariables((Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVe | 187 | 1710 | `debba3ec555c` | `6d281e088877` |
-| `powerShell` | $WarningPreference = 'SilentlyContinue'; try { ForEach ($v in (Get-Command -Name 'Set-ProcessMitigation').Parameters['Di | 4 | 939 | `e2b8d42d86b9` | `7aae2518cc4c` |
-| `powerShell` | foreach ($g3 in (Get-Item (Join-Path $env:SystemDrive 'Users\*\AppData\Local\Microsoft\Windows\WinX\Group3'),(Join-Path  | 36 | 1120 | `7f13dd0fedec` | `1a5ec30f2c91` |
-| `powerShell` | foreach ($name in @('Sense','MsSecCore','MsSecWfp','MsSecFlt','SgrmBroker','wtd','webthreatdefusersvc','webthreatdefsvc' | 41 | 124 | `2bad9e9d7f72` | `be8783ba7302` |
+**结论**：上游 `main` 相对基准无动作级变动，864 条动作的类型与指纹全部一致。
 <!-- XOS-INVENTORY:DELTA:END -->
 
 ## 0. 计数口径（先读这段再看表）
@@ -198,6 +77,16 @@ dev 只改了 3 个文件：`Configuration/custom.yml` +9/−4、`Executables/Re
 | 新增（Windows Update 与维护任务策略） | 7 | `07-diagnostics.yml:28-29`（`MaintenanceDisabled`、`WakeUp`）、`14-windows-update.yml:9,70,74-76`（`BlockedOobeUpdaters`、`NoAUAsDefaultShutdownOption`、`HideMCTLink`、`UpgradeAvailable`、`DisableAutoUpdate`） | **A / B**：强改 Windows Update 策略与维护计划，与本仓可逆基线定位不符，不吸纳 |
 | 新增 / 删除 / 变更（内存自适应、音频降音与品牌杂项） | +9 / −2 / ~5 | `05-kernel-memory.yml` 按物理内存算 `SvcHostSplitThresholdInKB`（`$ram`）、`EnableLinkedConnections=1`、`SafeBoot\Minimal\|Network\MSIServer`、`HKCU\...\Audio\|UserDuckingPreference`、`BCD V0.822→V0.829`、`writeStatus` 增删各 1–2 条；变更 5 项为拆文件重构、`WidgetsPolicy.ps1`、`Set-ProcessMitigation`、`WinX\Group3` 与 Defender 服务数组整理 | **A / C / D**：Win10 1703+ 已官方按 3.5GB 拆分进程；`SafeBoot` 写入服务、`UserDuckingPreference` 全局偏好、品牌文字均不吸纳；`WidgetsPolicy`（菜单 21 `Preferences.ps1`）、`Set-ProcessMitigation`（菜单 20）本仓已覆盖 |
 | `Executables/*` 脚本调整 | 29 个文件 | ① `network.bat` 新增 `*InterruptModeration`/`ITR`/`*FlowControl`/`DMACoalescing` `REG_SZ "0"` 及 `Set-NetOffloadGlobalSetting -PacketCoalescingFilter Disabled`；② `laptop-desktop.bat` 新增 `StorageD3InModernStandby=0`、`stornvme\IdlePowerMode=0` 及音频类 `{4d36e96c-...}\PowerSettings` 三项 `REG_BINARY` 写零 | **A / D 拒绝**：硬关网卡流控与中断节流（ITR/InterruptModeration）可能增加高吞吐 CPU 占用并损及收发稳定性；`PacketCoalescingFilter`/存储与声卡 D3/Idle 二进制强制清零易致笔记本耗电飙升或音频爆音/休眠异常，本仓菜单 19 维持「仅改已有可控开关 + 可逐值回滚」边界 |
+
+### 0.4 迁至 `imribiy/XOS` `main` `907b4c8 → 06c3d10` 增量复核（2026-12-21，v1.1.8–v1.1.10 / V0.830）
+
+上游发布 `v1.1.8` Stable（Playbook `V0.830`）、`v1.1.9`、`v1.1.10`（`06c3d10`）后删除了 `dev` 分支，远端仅余受保护的 `main` 分支（共 4 个提交：`e0de712`、`c5fd628`、`1d3b46a`、`06c3d10`）。动作总数维持 **864**（新增 1 / 删除 1 / 变更 14），`Source/Playbook/` 仅涉及 5 个文件，经逐项审核 **0 项吸收**：
+
+| 变动 | 条数 | 内容与位置 | 本清单归组与结论 |
+|---|---:|---|---|
+| 新增 / 删除（BCD 描述版本号） | +1 / −1 | `01-setup.yml:36` 由 `XOS-Playbook-V0.829` 替换为 `XOS-Playbook-V0.830`；同步更新 `playbook.conf` `0.829→0.830` | **C**（版本号/品牌），不吸纳 |
+| 变更（AppX 移除超时与 Edge 顺序） | 14 | `29-appx.yml` 为 13 组 `.\RemoveAppx.ps1 -Group <组名>` 增加 `timeout`（`base` 300000 ms，其余 180000 ms），并将 `-Group edge` 移至 `30-edge.yml:65`（删除 `Edge`/`EdgeCore` 目录之后，附 `timeout: 180000`）；`Executables/RemoveAppx.ps1` 增加 1 行 `Write-Log "Removing package: ..."` | **A**（批量应用精简/Edge 移除策略；本仓仅 `Modules/Defender.ps1` 单独移除 `Microsoft.SecHealthUI` 并含实时回读校验，无批量 AppX/Edge 卸载场景），不吸纳 |
+| `Source/ToolkitRs/*`（15 个文件） | — | XOS Toolkit Rust 端版本号 `1.1.7→1.1.10`、ISO 构建器 SetupComplete 回退任务与 hive/mount/payload/unattend、CPU 后台服务状态提示及 Playbook golden 快照同步 | **C**（上游 GUI/ISO 工具链改动），不吸纳 |
 
 ## 1. 总览计数
 

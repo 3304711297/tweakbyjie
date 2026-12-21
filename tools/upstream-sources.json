@@ -1,18 +1,7 @@
 {
   "version": 3,
-  "last_check": "2026-12-18",
+  "last_check": "2026-12-21",
   "sources": {
-    "Kiwi-Tweaks": {
-      "repo": "contactkiwitweaks-stack/Kiwi-Tweaks",
-      "last_synced_release": "v2.0",
-      "description": "Kiwi's Tweaking Utility 2.0 (Windows Gaming & DPC Latency Optimizer)",
-      "branches": [
-        "main"
-      ],
-      "last_synced_commits": {
-        "main": "0dcd71b"
-      }
-    },
     "Atom-Tool-Box": {
       "repo": "ProjectAtomOS/Atom-Tool-Box",
       "last_synced_release": "0.2.0",
@@ -100,16 +89,16 @@
     },
     "XOS": {
       "repo": "imribiy/XOS",
-      "last_synced_release": "",
-      "description": "XOS (imribiy/XOS；原 imribiy/xos-playbook 已于 d407b96 合并回本仓 Source/Playbook/，旧独立仓已返回 404 迁入 retired)。**跟踪 main 分支**（原 dev 分支已随 v1.1.8–v1.1.10 合入 main 后删除），当前复核基线 907b4c8。已吸收：TimerCoalescing/PageCombining/TdrDelay(12s)/DWM 滚轮/PCIe MSI + DevicePriority 清理 → 菜单 1/13；每接口 TcpAckFrequency/TCPNoDelay（仅有线物理网卡）与网卡/PCI/USB 节能关闭 → 菜单 19；B 组安全削弱 27 条动作 → 菜单 20；第 4 节 6 个候选 → 菜单 21。2026-12-18 评估原 xos-playbook d0e8e2e→imribiy/XOS dev 907b4c8（XOS 1.1.2–1.1.7 Beta / Playbook V0.825–V0.829）：0 项吸收；清单与核查脚本已迁至 imribiy/XOS Source/Playbook/Configuration/custom.yml（含 31 个 xos/*.yml !task 子文件展开）并刷新至 864 条。",
+      "last_synced_release": "v1.1.10",
+      "description": "XOS (imribiy/XOS；原 imribiy/xos-playbook 已于 d407b96 合并回本仓 Source/Playbook/，旧独立仓已返回 404 迁入 retired)。**跟踪 main 分支**（原 dev 分支已随 v1.1.8–v1.1.10 合入 main 后删除），当前复核基线 06c3d10（Release v1.1.10 / Playbook V0.830）。已吸收：TimerCoalescing/PageCombining/TdrDelay(12s)/DWM 滚轮/PCIe MSI + DevicePriority 清理 → 菜单 1/13；每接口 TcpAckFrequency/TCPNoDelay（仅有线物理网卡）与网卡/PCI/USB 节能关闭 → 菜单 19；B 组安全削弱 27 条动作 → 菜单 20；第 4 节 6 个候选 → 菜单 21。2026-12-18 评估原 xos-playbook d0e8e2e→imribiy/XOS dev 907b4c8（XOS 1.1.2–1.1.7 Beta / Playbook V0.825–V0.829）：0 项吸收；清单与核查脚本已迁至 imribiy/XOS Source/Playbook/Configuration/custom.yml（含 31 个 xos/*.yml !task 子文件展开）并刷新至 864 条。2026-12-21 评估 main 907b4c8→06c3d10（v1.1.8–v1.1.10 / Playbook V0.830，issue #19）：0 项吸收，基线推进至 06c3d100c3d8d87f5b575cb055f3ebc829384b8b。",
       "track_new_branches": false,
       "branches": [
         "main"
       ],
       "last_synced_commits": {
-        "main": "907b4c8"
+        "main": "06c3d100c3d8d87f5b575cb055f3ebc829384b8b"
       },
-      "note": "2026-11-20 曾因作者拆分迁出至 imribiy/xos-playbook（0ed60c3→d0e8e2e）；后续作者于 d407b96（XOS 1.1.2 Beta / Playbook V0.825: unified public repository）把 playbook 合并回主仓 imribiy/XOS 的 Source/Playbook/ 目录，原独立仓 imribiy/xos-playbook 撤下并返回 404。\n\n2026-12-05 评估 0ed60c3→d0e8e2e（issue #16，v0.817–v0.822 共 7 提交）：新增 18 / 删除 5 / 变更 1，0 项吸收，基线 821 条。\n\n2026-12-18 评估 d0e8e2e→imribiy/XOS dev 907b4c8（XOS 1.1.2–1.1.7 Beta / Playbook V0.825–V0.829）：custom.yml 拆分为顶层清单 + 31 个 xos/*.yml（!task 委派），动作数由 821 增至 864（新增 72 / 删除 29 / 变更 5），叠加 Executables/* 调整（network.bat 新增 *InterruptModeration/ITR/*FlowControl/DMACoalescing=0 与 PacketCoalescingFilter Disabled，laptop-desktop.bat 新增 StorageD3/stornvme/音频 D3 清零等）。经逐项审核 **0 项吸收**：新增项均为 AppX 分组移除、XOS.CabInstaller 右键关联、ms-gamebar 重定向、Defender 服务停用合并、IFEO 劫持 Copilot/Edge 安装器、Windows Update 强策略及有功耗/稳定性风险的网卡/D3 硬开关，与本仓「仅改可控项 + 先快照 + 可逐值回滚」边界不符或已被菜单 1/5/19/20/21 覆盖。已同步修复 check-xos-inventory.ps1 路径推导与 !task 递归展开，并将清单与基线刷新至 907b4c8（864 条全部 reviewed）。imribiy/XOS Releases 目前全部标记 prerelease，保持 last_synced_release 为空、仅跟踪 dev（main 为其子集）。\n\n2026-12-21 上游分支迁移：imribiy/XOS 在发布 v1.1.8 Stable（Playbook V0.830）、v1.1.9、v1.1.10（06c3d10）后已删除 dev 分支，远端仅余受保护的 main 分支（907b4c8 为 main 祖先，ahead 4：e0de712/c5fd628/1d3b46a/06c3d10）。看门跟踪分支与 check-xos-inventory.ps1 默认分支由 dev 切至 main；人工复核基线暂保留 907b4c8，待人工确认后再刷新清单与 last_synced_commits/last_synced_release。"
+      "note": "2026-11-20 曾因作者拆分迁出至 imribiy/xos-playbook（0ed60c3→d0e8e2e）；后续作者于 d407b96（XOS 1.1.2 Beta / Playbook V0.825: unified public repository）把 playbook 合并回主仓 imribiy/XOS 的 Source/Playbook/ 目录，原独立仓 imribiy/xos-playbook 撤下并返回 404。\n\n2026-12-05 评估 0ed60c3→d0e8e2e（issue #16，v0.817–v0.822 共 7 提交）：新增 18 / 删除 5 / 变更 1，0 项吸收，基线 821 条。\n\n2026-12-18 评估 d0e8e2e→imribiy/XOS dev 907b4c8（XOS 1.1.2–1.1.7 Beta / Playbook V0.825–V0.829）：custom.yml 拆分为顶层清单 + 31 个 xos/*.yml（!task 委派），动作数由 821 增至 864（新增 72 / 删除 29 / 变更 5），叠加 Executables/* 调整（network.bat 新增 *InterruptModeration/ITR/*FlowControl/DMACoalescing=0 与 PacketCoalescingFilter Disabled，laptop-desktop.bat 新增 StorageD3/stornvme/音频 D3 清零等）。经逐项审核 **0 项吸收**：新增项均为 AppX 分组移除、XOS.CabInstaller 右键关联、ms-gamebar 重定向、Defender 服务停用合并、IFEO 劫持 Copilot/Edge 安装器、Windows Update 强策略及有功耗/稳定性风险的网卡/D3 硬开关，与本仓「仅改可控项 + 先快照 + 可逐值回滚」边界不符或已被菜单 1/5/19/20/21 覆盖。已同步修复 check-xos-inventory.ps1 路径推导与 !task 递归展开，并将清单与基线刷新至 907b4c8（864 条全部 reviewed）。imribiy/XOS Releases 目前全部标记 prerelease，保持 last_synced_release 为空、仅跟踪 dev（main 为其子集）。\n\n2026-12-21 上游分支迁移：imribiy/XOS 在发布 v1.1.8 Stable（Playbook V0.830）、v1.1.9、v1.1.10（06c3d10）后已删除 dev 分支，远端仅余受保护的 main 分支（907b4c8 为 main 祖先，ahead 4：e0de712/c5fd628/1d3b46a/06c3d10）。看门跟踪分支与 check-xos-inventory.ps1 默认分支由 dev 切至 main；人工复核基线暂保留 907b4c8，待人工确认后再刷新清单与 last_synced_commits/last_synced_release。\n\n2026-12-21 评估 main 907b4c8→06c3d10（v1.1.8–v1.1.10 / Playbook V0.830，issue #19）：共 4 提交（e0de712/c5fd628/1d3b46a/06c3d10），动作总数维持 864（新增 1 / 删除 1 / 变更 14）。Source/Playbook 仅涉及 01-setup.yml（BCD 版本号 V0.829→V0.830）、29-appx.yml（13 组 RemoveAppx 增加 180–300s timeout，移出 -Group edge）、30-edge.yml（Edge/EdgeCore 目录删除后执行 -Group edge 并附 180s timeout）、RemoveAppx.ps1（+1 行 Write-Log）与 playbook.conf（0.829→0.830）；Source/ToolkitRs 为 ISO 构建器回退任务、CPU 后台服务提示、golden 测试与版本升至 1.1.10。本仓仅 Modules/Defender.ps1 单独移除 Microsoft.SecHealthUI（含实时回读校验），无批量 AppX/Edge 卸载场景。**0 项吸收**；清单基线与人工审阅 head 已刷新至 06c3d100c3d8d87f5b575cb055f3ebc829384b8b（864 条全部 reviewed），last_synced_release 更新为 v1.1.10（正式 Release）。"
     },
     "Delta-Force-Graphics-Optimizer": {
       "repo": "Leonard8818/-Delta-Force-Graphics-Optimizer",
@@ -161,6 +150,16 @@
       "migration_note": "作者已于 d407b96（XOS 1.1.2 Beta / Playbook V0.825: unified public repository）将 playbook 合并回主仓 imribiy/XOS 的 Source/Playbook/ 目录，并拆分为 Configuration/custom.yml 与 31 个 Configuration/xos/*.yml（!task 委派）；原独立仓 imribiy/xos-playbook 已撤下返回 404。",
       "reason": "因上游统一回主仓并撤下旧拆分仓，看门 sources 已由 imribiy/xos-playbook 迁回 imribiy/XOS（跟踪 dev 分支，基线 907b4c8），原 imribiy/xos-playbook 仅作历史留档转入 retired。",
       "adopted_record": "原从 xos-playbook 吸收并固化的 TimerCoalescing/PageCombining/TdrDelay(12s)/DWM 滚轮/PCIe MSI + DevicePriority 清理（菜单 1/13）、每接口 TcpAckFrequency/TCPNoDelay 与网卡/PCI/USB 节能关闭（菜单 19）、B 组安全削弱（菜单 20）及第 4 节偏好（菜单 21）均已随迁至 imribiy/XOS 持续跟踪；0ed60c3→d0e8e2e（2026-12-05，821 条）与 d0e8e2e→907b4c8（2026-12-18，864 条）复核结论见 sources.XOS.note 与 docs/reference/XOS-PLAYBOOK-INVENTORY.md。"
+    },
+    "Kiwi-Tweaks": {
+      "repo": "contactkiwitweaks-stack/Kiwi-Tweaks",
+      "last_synced_release": "v2.0",
+      "last_synced_commits": {
+        "main": "0dcd71b"
+      },
+      "retired_at": "2026-12-21",
+      "reason": "2026-12-21 复核（issue #19）：contactkiwitweaks-stack/Kiwi-Tweaks 返回 HTTP 404，users/contactkiwitweaks-stack/repos 返回 0（账号无公开仓库）。为停止看门重复报 404 同时保留署名与历史记录，由 sources 转入 retired。明确禁止迁移至 Kxwie/Kiwi-Tweaks-Free：该仓为更旧的 v1.5 .bat 脚本，且所属账号分叉有恶意软件仓库 SchubiRat。",
+      "adopted_record": "Kiwi's Tweaking Utility 2.0 (Windows Gaming & DPC Latency Optimizer) 的竞技游戏网络 QoS 优化思路已吸收并固化至菜单 12「竞技游戏网络 QoS 策略管理」（Modules/GameQos.ps1，DSCP 46 数据包优先）。"
     }
   }
 }

@@ -451,7 +451,7 @@ Describe 'XOS 清单产物' {
 
     It '顶层记录 source/branch/reviewed_head/reviewed_at/generated_at/file_hashes' {
         $script:manifest.source | Should -Be 'imribiy/XOS'
-        $script:manifest.branch | Should -Be 'dev'
+        $script:manifest.branch | Should -Be 'main'
         $script:manifest.reviewed_head | Should -Match '^[0-9a-f]{40}$'
         $script:manifest.reviewed_at | Should -Not -BeNullOrEmpty
         # 落盘格式必须是 ISO-8601（ConvertFrom-Json 会把 ISO 串转成 DateTime，故校验原文）
