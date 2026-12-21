@@ -4,7 +4,7 @@
     核查人工清单 docs/reference/XOS-PLAYBOOK-INVENTORY.md 是否仍与上游 imribiy/XOS 一致（只读）。
 
 .DESCRIPTION
-    数据源：imribiy/XOS 的 Source/Playbook/Configuration/custom.yml（默认 dev 分支，含 !task 子文件展开）。
+    数据源：imribiy/XOS 的 Source/Playbook/Configuration/custom.yml（默认 main 分支，含 !task 子文件展开）。
     基线：tools/xos-playbook-inventory.json（动作级 type/key/fingerprint/line 指纹）。
 
     默认行为是**纯核查**：
@@ -43,7 +43,7 @@
 [CmdletBinding()]
 param(
     [string]$Repo = 'imribiy/XOS',
-    [string]$Branch = 'dev',
+    [string]$Branch = 'main',
     [string]$ConfigPath = 'Source/Playbook/Configuration/custom.yml',
     [string]$ManifestPath,
     [string]$DocumentPath,
