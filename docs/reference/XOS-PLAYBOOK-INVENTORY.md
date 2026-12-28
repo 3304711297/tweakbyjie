@@ -6,7 +6,7 @@
 - **性质**：只读审计。未修改任何仓库、未 comment/close、未 push
 - **日期**：2026-11-20
 
-> **文件性质与维护方式**：第 0–5 节是**人工审查结论**，只在人复核后手工修改；顶部「上游变动」区块由 `tools/check-xos-inventory.ps1 -Apply`（人工显式执行）写入，CI 的 upstream-watch 只跑同一脚本的**只读核查**并把结论贴到 issue，**不改文档、不改基线、不提交**。动作级指纹基线见 `tools/xos-playbook-inventory.json`（当前复核基线 `imribiy/XOS` `main @06c3d10`，864 条；2026-11-20 初版全量审计 `0ed60c3` 共 808 条，2026-12-05 复核 `d0e8e2e` 共 821 条，2026-12-18 随上游合并回主仓迁至 `imribiy/XOS` 并复核至 `907b4c8`，2026-12-21 随上游合入 `main` 并删除 `dev` 分支复核至 `main @06c3d10` / Release `v1.1.10` / Playbook `V0.830`）。
+> **文件性质与维护方式**：第 0–5 节是**人工审查结论**，只在人复核后手工修改；顶部「上游变动」区块由 `tools/check-xos-inventory.ps1 -Apply`（人工显式执行）写入，CI 的 upstream-watch 只跑同一脚本的**只读核查**并把结论贴到 issue，**不改文档、不改基线、不提交**。动作级指纹基线见 `tools/xos-playbook-inventory.json`（当前复核基线 `imribiy/XOS` `main @b1f1886`，864 条；2026-11-20 初版全量审计 `0ed60c3` 共 808 条，2026-12-05 复核 `d0e8e2e` 共 821 条，2026-12-18 随上游合并回主仓迁至 `imribiy/XOS` 并复核至 `907b4c8`，2026-12-21 随上游合入 `main` 并删除 `dev` 分支复核至 `main @06c3d10` / Release `v1.1.10` / Playbook `V0.830`，2026-12-28 复核至 `main @b1f1886` / Release `v1.2.0` / Playbook `V0.831`）。
 
 > 行号口径：`custom.yml:行号` 指动作**起始行**；多行块（`!powerShell`/`!cmd` 的 `command: >-`）内引用的具体语句可能相差数行，按值名/命令名检索为准。
 
@@ -17,9 +17,9 @@
 
 | 项目 | 值 |
 | --- | --- |
-| 基准 head（人工审阅） | `06c3d100c3d8`（2026-12-21） |
-| 本次 head | `06c3d100c3d8` |
-| 检测时间 | `2026-12-21T12:42:11Z` |
+| 基准 head（人工审阅） | `b1f188655102`（2026-12-28） |
+| 本次 head | `b1f188655102` |
+| 检测时间 | `2026-12-28T08:59:32Z` |
 | 动作总数 | 864 |
 | 新增 / 删除 / 变更 | 0 / 0 / 0 |
 
@@ -87,6 +87,16 @@ dev 只改了 3 个文件：`Configuration/custom.yml` +9/−4、`Executables/Re
 | 新增 / 删除（BCD 描述版本号） | +1 / −1 | `01-setup.yml:36` 由 `XOS-Playbook-V0.829` 替换为 `XOS-Playbook-V0.830`；同步更新 `playbook.conf` `0.829→0.830` | **C**（版本号/品牌），不吸纳 |
 | 变更（AppX 移除超时与 Edge 顺序） | 14 | `29-appx.yml` 为 13 组 `.\RemoveAppx.ps1 -Group <组名>` 增加 `timeout`（`base` 300000 ms，其余 180000 ms），并将 `-Group edge` 移至 `30-edge.yml:65`（删除 `Edge`/`EdgeCore` 目录之后，附 `timeout: 180000`）；`Executables/RemoveAppx.ps1` 增加 1 行 `Write-Log "Removing package: ..."` | **A**（批量应用精简/Edge 移除策略；本仓仅 `Modules/Defender.ps1` 单独移除 `Microsoft.SecHealthUI` 并含实时回读校验，无批量 AppX/Edge 卸载场景），不吸纳 |
 | `Source/ToolkitRs/*`（15 个文件） | — | XOS Toolkit Rust 端版本号 `1.1.7→1.1.10`、ISO 构建器 SetupComplete 回退任务与 hive/mount/payload/unattend、CPU 后台服务状态提示及 Playbook golden 快照同步 | **C**（上游 GUI/ISO 工具链改动），不吸纳 |
+
+### 0.5 `imribiy/XOS` `main` `0ccf829 → b1f1886` 增量复核（2026-12-28，v1.2.0 / V0.831）
+
+上游 `main` 在此期间发生历史重写（`compare 0ccf829...main` 返回 `404 No common ancestor`）。经 tree SHA 核验：原 `06c3d10` 与新 `v1.1.10`（`0b6d19f`）同树（`b9a315a`），原 `0ccf829` 与新 `bc389f9` 同树（`fd6d3fa`），实质增量为 `v1.1.10 → b1f1886` 共 3 提交（`bc389f9`、`b3bf242`、`b1f1886`）。动作总数维持 **864**（新增 1 / 删除 1 / 变更 0），经逐项审核 **0 项吸收**：
+
+| 变动 | 条数 | 内容与位置 | 本清单归组与结论 |
+|---|---:|---|---|
+| 新增 / 删除（BCD 描述版本号） | +1 / −1 | `01-setup.yml:36` 由 `XOS-Playbook-V0.830` 替换为 `XOS-Playbook-V0.831`；同步更新 `playbook.conf` `0.830→0.831` | **C**（版本号/品牌），不吸纳 |
+| `Executables/ReservedStorage.ps1` | — | 修复无 pending servicing 但残留 `ReserveManager\ActiveScenario` 时 DISM `0x800F0975` 死循环：增加 `Test-ServicingPending` 守卫、开机重试收敛为 `5×3` 次、重试失败恢复原 `ActiveScenario` | **A**（对应 A35 未采纳；本仓不触碰 Reserved Storage），不吸纳 |
+| `Source/ToolkitRs/*` 与 `README.md` | — | Windows Update `Normal`/`Disabled`/`Security Only`/`Hard Disabled` 模式切换（`xos-page-update`）、ISO 构建器 LTSC/IoT 通用密钥与保留 Windows Media Player Legacy、Settings Drift 服务/BCD/升级追踪与 `XOS-RegistryDefaults.tsv` 补充、UI 排版修复，以及 `README.md` 恢复 ISO builder 可靠性警示 | **C**（本仓不管理 Windows Update 模式或构建 ISO，且以写入前实测快照还原替代硬编码默认值表），不吸纳 |
 
 ## 1. 总览计数
 

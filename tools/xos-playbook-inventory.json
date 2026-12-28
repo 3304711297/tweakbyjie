@@ -1,14 +1,14 @@
 {
   "source": "imribiy/XOS",
   "branch": "main",
-  "reviewed_head": "06c3d100c3d8d87f5b575cb055f3ebc829384b8b",
-  "reviewed_at": "2026-12-21",
-  "last_seen_head": "06c3d100c3d8d87f5b575cb055f3ebc829384b8b",
-  "generated_at": "2026-12-21T12:42:11Z",
+  "reviewed_head": "b1f1886551023e0814fb146f0d272ae48b0fded7",
+  "reviewed_at": "2026-12-28",
+  "last_seen_head": "b1f1886551023e0814fb146f0d272ae48b0fded7",
+  "generated_at": "2026-12-28T08:59:32Z",
   "action_count": 864,
   "file_hashes": {
     "Source/Playbook/Configuration/custom.yml": "9ac62ce987e36f7da88eab38a2582006fc5785016b288364e0017f466536c5f3",
-    "Source/Playbook/Configuration/xos/01-setup.yml": "8140438bd463d5a9b63f42c6543a665647dc2b296c22974dc2a28081b3d39c75",
+    "Source/Playbook/Configuration/xos/01-setup.yml": "6875a0745214d97140ad5d02d25f5984c1642140d45e9942db129028de722354",
     "Source/Playbook/Configuration/xos/02-onedrive.yml": "3aa3c01dc02e7434442f498f9ca1910992016ca77cb0e4b11f83ac11da34e163",
     "Source/Playbook/Configuration/xos/03-defender.yml": "ae487e2593dd330f42a7daa791055a9e755ce3b48a05743a8b8242d6ea59b33f",
     "Source/Playbook/Configuration/xos/04-uac.yml": "30b6855135e36c048749f1ae690d591e5ce6d8d10d43d7bb051e50ed99e1b79b",
@@ -56,7 +56,7 @@
     "Source/Playbook/Executables/RemoveAppx.ps1": "9c8f4882466c4ea87573f8b83d7ab226201e6a2d48bb958621207f31a8e47149",
     "Source/Playbook/Executables/RemoveEdge.ps1": "8c13ff9b49f38cabbce16af2b5f8fca824c41a33cbc9cbef25427e842d974bf2",
     "Source/Playbook/Executables/RemoveEdgeStartup.ps1": "549f589d4428ab4cca86e62b1994cb4991d394e926e927ebf9ae454cf146d90f",
-    "Source/Playbook/Executables/ReservedStorage.ps1": "0aee8a8fd377d5fc1ea17969b106a68543b04cd0e1c0f239d1d091264eea5fa4",
+    "Source/Playbook/Executables/ReservedStorage.ps1": "6b9d739531aab8811e2d7950db37cd1b9bc547878ff120afbd7081cd64249c12",
     "Source/Playbook/Executables/SetWallpaper.ps1": "63240ff4954753b914ef03d83fb99298dae09d5c3aa9eae0e62afb79dbde6afb",
     "Source/Playbook/Executables/StockValueCapture.ps1": "e51bbdb9193b7b9151720826c990b5e23ab7390d519a2cf90187b8229db2fad9",
     "Source/Playbook/Executables/TakeOwnership.reg": "38f8049d072772d2e1c9e47889969b53adf33cb4b41f71f281e783dfb1e40565",
@@ -68,7 +68,7 @@
     "Source/Playbook/Executables/WidgetsPolicy.ps1": "f06af3883c975f54ba206a8fc36c11150ca72dddc710328df96dcaf15b6fff69",
     "Source/Playbook/Executables/XOS-AppxRemoval.tsv": "b73faf22ffe7241dcbd51473e73e6eadbad14c6b3bf81ae0e7480db73a359d65",
     "Source/Playbook/Executables/XSudo.exe": "45849f40e9b1c00f96b80bde605d88fc9c3d458cfdefd6b9c3bb9414c6421961",
-    "Source/Playbook/playbook.conf": "64e8a0eab71b8a9cf43b99e3fa5ea8f0c685c066b74ebf1cf2c1a862853ca8ff"
+    "Source/Playbook/playbook.conf": "f41eae0cac6dcaa77f34e69cae3c126bf063f30cf84db45c90a3e3d46eeb606b"
   },
   "actions": [
     {"id":"b0e93884e71bac49","type":"writeStatus","key":"Initializing","fingerprint":"b9e20694e795b849753952c0b2ed504fec2be4a4d2c05c6a65df773000fd7cb7","line":3,"review_state":"reviewed"},
@@ -93,7 +93,7 @@
     {"id":"8aeee1e62dd15959","type":"powerShell","key":"powercfg /x monitor-timeout-ac 0; powercfg /x disk-timeout-ac 0; powercfg /x standby-timeout-ac 0; powercfg /x hibernate","fingerprint":"50c9cf278852cf0f254bc7f635f12f87e5653dea25e51f594502b579ea16362c","line":26,"review_state":"reviewed"},
     {"id":"e30e97467b9d5f41","type":"registryValue","key":"hklm\\software\\microsoft\\windows\\currentversion\\oeminformation|manufacturer","fingerprint":"b2421cbd19c1c40a80683c0d92ec3371e3ef5b62889f65f36a0394d331ffc344","line":34,"review_state":"reviewed"},
     {"id":"f37c8917573cc552","type":"registryValue","key":"hklm\\software\\microsoft\\windows\\currentversion\\oeminformation|supporturl","fingerprint":"fa2cc6d70e0bc0b3efcd68304a05ceba411cbb33d9f0564c24afccd36424033b","line":35,"review_state":"reviewed"},
-    {"id":"5c8a464e38dd5672","type":"run","key":"bcdedit.exe|/set {current} description \"XOS-Playbook-V0.830\"","fingerprint":"8801edb33da40c6b47f19ab588d97ce36bf8f7389370e627704d115bc64f70ad","line":36,"review_state":"reviewed"},
+    {"id":"4c31a6a022535b58","type":"run","key":"bcdedit.exe|/set {current} description \"XOS-Playbook-V0.831\"","fingerprint":"adb678125e9a2df9f2872e1511b151246eec0d548c97e0cc4d41c554ae97c15d","line":36,"review_state":"reviewed"},
     {"id":"12775494d0e766db","type":"powerShell","key":".\\SetWallpaper.ps1 -Mode Desktop -ImagePath $env:systemroot\\Web\\Wallpaper\\XOS\\img0.jpg","fingerprint":"354e7fa52df33e49315afb4b64a1bce8dd5d41540d743315891083d7abc6ccad","line":38,"review_state":"reviewed"},
     {"id":"27deb05c472a448c","type":"powerShell","key":".\\SetWallpaper.ps1 -Mode LockScreen -ImagePath $env:systemroot\\Web\\Wallpaper\\XOS\\img0.jpg","fingerprint":"7a9e3c85b31ff52be263acb1946b480a1bfb76a672fbd43c16202395225fb11d","line":39,"review_state":"reviewed"},
     {"id":"31c6817d4dab8a4a","type":"writeStatus","key":"Applying Visual Settings","fingerprint":"d39179ff44859b6990acb014dd1043af349c3680af4363f2c8d779b99ef9f7a9","line":42,"review_state":"reviewed"},
